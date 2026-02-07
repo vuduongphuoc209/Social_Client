@@ -1,12 +1,12 @@
 <svg width="160" height="44" viewBox="0 0 160 44" xmlns="http://www.w3.org/2000/svg">
   <!-- Icon chữ P -->
-  <rect x="0" y="0" width="44" height="44" rx="10" fill="#4F39F6"></rect>
+  <rect x="0" y="0" width="44" height="44" rx="10" fill="#06B6D4"></rect>
   <text x="22" y="30" text-anchor="middle" font-size="26" font-weight="700" fill="white" font-family="Inter, Arial, sans-serif">
     P
   </text>
 
   <!-- Text PUVI -->
-  <text x="58" y="30" font-size="26" font-weight="700" fill="#4F39F6" font-family="Inter, Arial, sans-serif">
+  <text x="58" y="30" font-size="26" font-weight="700" fill="#06B6D4" font-family="Inter, Arial, sans-serif">
     PUVI
   </text>
 </svg>
