@@ -26,8 +26,8 @@ export const menuItemsData = [
 export const dummyUserData = {
     _id: "user_2zdFoZib5lNr614LgkONdD8WG32",
     email: "admin@example.com",
-    full_name: "John Warren",
-    username: "john_warren",
+    full_name: "Vu Duong Phuoc",
+    username: "vuduong_phuoc",
     bio: "🌍 Dreamer | 📚 Learner | 🚀 Doer\r\nExploring life one step at a time.\r\n✨ Staying curious. Creating with purpose.",
     profile_picture: sample_profile,
     cover_photo: sample_cover,
@@ -127,7 +127,6 @@ export const dummyStoriesData = [
         updatedAt: "2025-07-25T08:13:18.111Z",
     },
 ];
-
 export const dummyPostsData = [
     {
         _id: "68773e977db16954a783839c",
