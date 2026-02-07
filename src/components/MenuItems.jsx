@@ -12,7 +12,7 @@ const MenuItems = ({ setSidebarOpen }) => {
                     end={to == "/"}
                     onClick={() => setSidebarOpen(false)}
                     className={({ isActive }) =>
-                        `px-3.5 py-2 flex items-center gap-3 rounded-xl ${isActive ? "bg-indigo-50 text-indigo-700" : "hover:bg-gray-50"}`
+                        `px-3.5 py-2 flex items-center gap-3 rounded-xl ${isActive ? "bg-cyan-50 text-cyan-700" : "hover:bg-gray-50"}`
                     }
                 >
                     <Icon key={Icon} className="w-5 h-5 " />

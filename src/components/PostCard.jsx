@@ -6,7 +6,7 @@ import { dummyUserData } from "../assets/assets";
 const PostCard = ({ post }) => {
     const postWithHashtags = post.content.replace(
         /(#\w+)/g,
-        '<span class="text-indigo-600">$1</span>',
+        '<span class="text-cyan-600">$1</span>',
     );
     const [likes, setLikes] = useState(post.likes_count);
     const currentUser = dummyUserData;
@@ -23,7 +23,7 @@ const PostCard = ({ post }) => {
                     className="w-10 h-10 rounded-full shadow"
                 />
                 <div>
-                    <div>
+                    <div className="flex items-center space-x-1">
                         <span>{post.user.full_name}</span>
                         <BadgeCheck className="w-4 h-4 text-blue-500" />
                     </div>

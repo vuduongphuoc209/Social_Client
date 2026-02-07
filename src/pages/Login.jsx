@@ -40,10 +40,10 @@ const Login = () => {
                             <p>Used by 100k+ developers</p>
                         </div>
                     </div>
-                    <h1 className="text-3xl md:text-5xl md:pd-2 font-bold bg-gradient-to-r from-indigo-950 to-indigo-800 bg-clip-text text-transparent">
+                    <h1 className="text-3xl md:text-5xl md:pd-2 font-bold bg-gradient-to-r from-cyan-950 to-cyan-800 bg-clip-text text-transparent">
                         More than just friends truly connect
                     </h1>
-                    <p className="text-xl md:text-3xl text-indigo-900 max-w-72 md:max-w-md">
+                    <p className="text-xl md:text-3xl text-cyan-900 max-w-72 md:max-w-md">
                         connect with global community on puvi.
                     </p>
                 </div>
