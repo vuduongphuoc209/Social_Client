@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { assets, dummyPostsData } from "../assets/assets";
 import Loading from "../components/Loading";
 import StoriesBar from "../components/Story/StoriesBar";
-import PostCard from "../components/PostCard";
+import PostCard from "../components/Card/PostCard";
 import RecentMessages from "../components/RecentMessages";
 
 const Feed = () => {
