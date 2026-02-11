@@ -27,7 +27,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
                 <MenuItems setSidebarOpen={setSidebarOpen} />
 
                 <Link
-                    to="/create=post"
+                    to="/create-post"
                     className="flex items-center justify-center gap-2 py-2.5 mt-6 mx-6 rounded-lg bg-gradient-to-r from-blue-500
                 to-cyan-600 hover:from-cyan-700 hover:to-cyan-500 active:scale-95 transition text-white cursor-pointer"
                 >
