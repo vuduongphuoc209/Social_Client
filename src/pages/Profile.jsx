@@ -6,6 +6,7 @@ import Loading from "../components/Loading";
 import PostCard from "../components/Card/PostCard";
 import UserProfileInfo from "../components/UserProfileInfo";
 import moment from "moment";
+import ProfileModal from "../components/ProfileModal";
 
 const Profile = () => {
     const { profileId } = useParams();
@@ -106,7 +107,7 @@ const Profile = () => {
                 </div>
             </div>
             {/* Edit Profile Modal */}
-            {showEdit && <p>Show Profile Edit</p>}
+            {showEdit && <ProfileModal setShowEdit={setShowEdit} />}
         </div>
     ) : (
         <Loading />
