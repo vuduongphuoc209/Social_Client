@@ -1,16 +1,34 @@
 import React, { useEffect, useState } from "react";
-import { dummyStoriesData } from "../../assets/assets";
+// import { dummyStoriesData } from "../../assets/assets";
 import { Plus } from "lucide-react";
 import moment from "moment";
 import StoryModal from "../Story/StoryModal";
 import StoryViewer from "../Story/StoryViewer";
+import { useAuth } from "@clerk/clerk-react";
+import api from "../../api/axios";
+import toast from "react-hot-toast";
 
 const StoriesBar = () => {
+
+    const {getToken} = useAuth()
+
     const [stories, setStories] = useState([]);
     const [showModal, setShowModal] = useState(false);
     const [viewStory, setViewStory] = useState(null);
     const fetchStories = async () => {
-        setStories(dummyStoriesData);
+        try {
+            const token = await getToken();
+            const {data} = await api.get('/api/story/get', {
+                headers: {Authorization: `Bearer ${token}`}
+            })
+            if (data.success) {
+                setStories(data.stories);
+            } else {
+                toast.error(data.message)
+            }
+        } catch (error) {
+            toast.error(error.message)
+        }
     };
     useEffect(() => {
         fetchStories();
@@ -40,21 +58,28 @@ const StoriesBar = () => {
                         onClick={() => setViewStory(story)}
                         key={index}
                         className={`relative rounded-lg shadow min-w-30 max-w-30 max-h-40 cursor-pointer hover:shadow-lg transition-all
-                    duration-200 bg-gradient-to-b from-cyan-500 to-sky-600 hover:from-cyan-700 hover:to-sky-800 active:scale-95`}
+                    duration-200 hover:from-cyan-700 hover:to-sky-800 active:scale-95`}
+                        style={{ 
+                            backgroundColor: story.background_color || '#41b0bc',
+                            backgroundImage: story.media_type === 'text' ? 'none' : undefined
+                        }}
                     >
                         <img
-                            src={story.user.profile_picture}
+                            src={story.user?.profile_picture || `https://ui-avatars.com/api/?name=${story.user?.full_name || 'User'}&background=random`}
                             alt=""
                             className="absolute size-8 top-3 left-3 z-10 rounded-full 
                         ring ring-gray-100 shadow"
+                            onError={(e) => {
+                                e.target.src = `https://ui-avatars.com/api/?name=${story.user?.full_name || 'User'}&background=random`
+                            }}
                         />
                         <p className="absolute top-18 left-3 text-white/60 text-sm truncate max-w-24">
-                            {story.content}
+                            {story.content || 'Story'}
                         </p>
                         <p className="text-white absolute bottom-1 right-2 z-10 text-xs">
                             {moment(story.createdAt).fromNow()}
                         </p>
-                        {story.media_type !== "text" && (
+                        {story.media_type !== "text" && story.media_url && (
                             <div className="absolute inset-0 z-1 rounded-lg bg-black overflow-hidden">
                                 {story.media_type === "image" ? (
                                     <img
