@@ -1,24 +1,134 @@
 import React, { useEffect, useRef, useState } from "react";
-import { dummyMessagesData, dummyUserData } from "../assets/assets";
+import { flushSync } from "react-dom";
+// import { dummyMessagesData, dummyUserData } from "../assets/assets";
 import { ImageIcon, SendHorizonal } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { useParams } from "react-router-dom";
+import { useAuth } from "@clerk/clerk-react";
+import api from "../api/axios";
+import { addMessage, fetchMessages, resetMessages } from "../features/messages/messagesSlice";
+import toast from "react-hot-toast";
 
 const ChatBox = () => {
-    const messages = dummyMessagesData;
+    const messages = useSelector((state) => state.messages.messages);
+    const {userId} = useParams()
+    const {getToken} = useAuth()
+    const dispatch = useDispatch()
+
     const [text, setText] = useState("");
     const [image, setImage] = useState(null);
-    const [user, setUser] = useState(dummyUserData);
+    const [user, setUser] = useState(null);
+    const [isSending, setIsSending] = useState(false);
     const messagesEndRef = useRef(null);
+    const inputRef = useRef(null);
 
-    const sendMessage = async () => {};
+    const connections = useSelector((state) => state.connections.connections)
+
+    const fetchUserMessages = async () => {
+        try {
+            const token = await getToken()
+            const result = await dispatch(fetchMessages({token, userId}))
+            if (result.error) {
+                throw new Error(result.error.message)
+            }
+        } catch (error) {
+            toast.error(error.message)
+        }
+    }
+
+    const handleKeyDown = (e) => {
+        if(e.key === "Enter") {
+            e.preventDefault(); // Prevent default Enter behavior
+            sendMessage();
+        }
+    };
+
+    const sendMessage = async () => {
+        if(isSending) return; // Prevent double clicks
+        
+        try {
+            if(!text && !image) return;
+            const token = await getToken()
+            
+            console.log('=== SENDING MESSAGE ===');
+            console.log('Current text:', text);
+            
+            setIsSending(true);
+            
+            // Clear input immediately
+            const messageText = text;
+            const messageImage = image;
+            
+            // Force immediate clear with flushSync
+            flushSync(() => {
+                setText('');
+                setImage(null);
+            });
+            
+            console.log('Text cleared, current state:', text);
+            
+            // Create message object for immediate display
+            const tempMessage = {
+                _id: Date.now().toString(), // temporary ID
+                from_user_id: {
+                    _id: user.id,
+                    full_name: user.full_name,
+                    profile_picture: user.profile_picture
+                },
+                to_user_id: userId,
+                text: messageText,
+                image: messageImage,
+                createdAt: new Date().toISOString()
+            };
+            
+            console.log('Adding temp message:', tempMessage);
+            
+            // Add message immediately for instant feedback
+            dispatch(addMessage(tempMessage))
+            
+            // Send to server
+            const formData = new FormData()
+            formData.append("to_user_id", userId)
+            formData.append("text", messageText)
+            messageImage && formData.append('image', messageImage)
+
+            const {data} = await api.post('/api/message/send', formData, {
+                headers: {Authorization: `Bearer ${token}`}
+            })
+            
+            console.log('Server response:', data);
+            
+            // Handle server response
+            if(!data.success) {
+                throw new Error(data.message)
+            }
+        } catch (error) {
+            console.error('Send error:', error);
+            toast.error(error.message)
+        } finally {
+            setIsSending(false);
+        }
+    };
 
     useEffect(() => {
-        messagesEndRef.current?.scrollIntoView(
-            {
-                behavior: "smooth",
-            },
-            [messages],
-        );
-    });
+        fetchUserMessages()
+        return() => {
+            dispatch(resetMessages())
+        }
+    }, [userId])
+
+    useEffect(() => {
+        if(connections.length > 0 ) {
+            const user = connections.find((connection) => connection._id === userId)
+            setUser(user)
+        }
+    }, [connections, userId])
+
+    useEffect(() => {
+        messagesEndRef.current?.scrollIntoView({
+            behavior: "smooth",
+        });
+    }, [messages]);
 
     return (
         user && (
@@ -77,12 +187,11 @@ const ChatBox = () => {
                     shadow rounded-full mb-5"
                     >
                         <input
+                            ref={inputRef}
                             type="text"
                             className="flex-1 outline-none text-slate-700"
                             placeholder="Type a message..."
-                            onKeyDown={(e) =>
-                                e.key === "Enter" && sendMessage()
-                            }
+                            onKeyDown={handleKeyDown}
                             onChange={(e) => setText(e.target.value)}
                             value={text}
                         />
