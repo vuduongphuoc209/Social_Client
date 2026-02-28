@@ -1,8 +1,8 @@
 import React from "react";
-import { assets, dummyUserData } from "../assets/assets";
+import { assets } from "../assets/assets";
 import { Link, useNavigate } from "react-router-dom";
 import MenuItems from "./MenuItems";
-import { CirclePlus, LogOut } from "lucide-react";
+import { CirclePlus, LogOut, Settings, HelpCircle } from "lucide-react";
 import { UserButton, useClerk } from "@clerk/clerk-react";
 import { useSelector } from "react-redux";
 
@@ -10,48 +10,88 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
     const navigate = useNavigate();
     const user = useSelector((state) => state.user.value);
     const { signOut } = useClerk();
+
     return (
         <div
-            className={`w-60 xl:w72 bg-white border-r border-gray-200 flex flex-col 
-              justify-between items-center max-sm:absolute top-0 bottom-0 z-20 
-              ${sidebarOpen ? "translate-x-0" : "max-sm-translate-x-full"} transition-all duration-300 ease-in-out`}
+            className={`
+                fixed sm:static
+                top-14 sm:top-0
+                left-0
+                h-[calc(100%-56px)] sm:h-full
+                w-60
+                bg-gradient-to-b from-white to-gray-50/50
+                border-r border-gray-200/60
+                flex flex-col
+                transform transition-transform duration-300 ease-in-out
+                z-50
+                shadow-xl sm:shadow-md
+                ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
+                sm:translate-x-0
+            `}
         >
-            <div className="w-full">
-                <img
-                    onClick={() => navigate("/")}
-                    src={assets.logo}
-                    alt=""
-                    className="w-26 ml-7 my-2 cursor-pointer "
-                />
-                <hr className="border-gray-300 mb-8" />
+            {/* Logo Section */}
+            <div className="p-6 pb-2">
+                <div className="hidden sm:block">
+                    <img
+                        src={assets.logo}
+                        alt="logo"
+                        className="w-28 cursor-pointer hover:opacity-80 transition-opacity duration-200"
+                        onClick={() => navigate("/")}
+                    />
+                </div>
+            </div>
 
+            {/* Navigation Menu */}
+            <div className="flex-1 px-4 py-2">
                 <MenuItems setSidebarOpen={setSidebarOpen} />
-
+                
+                {/* Create Post Button */}
                 <Link
                     to="/create-post"
-                    className="flex items-center justify-center gap-2 py-2.5 mt-6 mx-6 rounded-lg bg-gradient-to-r from-blue-500
-                to-cyan-600 hover:from-cyan-700 hover:to-cyan-500 active:scale-95 transition text-white cursor-pointer"
+                    onClick={() => setSidebarOpen(false)}
+                    className="flex items-center justify-center gap-2.5 py-3 mt-4 mx-4 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 text-white font-medium shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
                 >
                     <CirclePlus className="w-5 h-5" />
                     Create Post
                 </Link>
-            </div>
-            <div className="w-full border-t border-gray-200 p-4 px-7 flex items-center justify-between">
-                <div className="flex gap-2 items-center cursor-pointer">
-                    <UserButton />
-                    <div>
-                        <h1 className="text-sm font-medium">
-                            {user.full_name}
-                        </h1>
-                        <p className="text-xs text-gray-500">
-                            @{user.username}
-                        </p>
-                    </div>
+
+                {/* Additional Options */}
+                <div className="mt-6 space-y-1 px-4">
+                    <button className="w-full flex items-center gap-3 px-4 py-2.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors duration-200">
+                        <Settings className="w-4 h-4" />
+                        <span className="text-sm font-medium">Settings</span>
+                    </button>
+                    <button className="w-full flex items-center gap-3 px-4 py-2.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors duration-200">
+                        <HelpCircle className="w-4 h-4" />
+                        <span className="text-sm font-medium">Help & Support</span>
+                    </button>
                 </div>
-                <LogOut
-                    onClick={signOut}
-                    className="w-4.5 text-gray-400 hover:text-gray-700 transition cursor-pointer"
-                />
+            </div>
+
+            {/* User Profile Section */}
+            <div className="p-4 border-t border-gray-200 bg-white/60 backdrop-blur-sm">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                        <div className="relative">
+                            <UserButton />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <h1 className="text-sm font-semibold text-gray-900 truncate">
+                                {user.full_name}
+                            </h1>
+                            <p className="text-xs text-gray-500 truncate">
+                                @{user.username}
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={signOut}
+                        className="ml-2 p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all duration-200"
+                        title="Sign out"
+                    >
+                        <LogOut className="w-4 h-4" />
+                    </button>
+                </div>
             </div>
         </div>
     );
