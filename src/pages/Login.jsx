@@ -4,61 +4,63 @@ import { Star } from "lucide-react";
 import { SignIn } from "@clerk/clerk-react";
 
 const Login = () => {
-    return (
-        <div className="relative min-h-screen flex flex-col items-center justify-center bg-slate-50 px-6">
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#f6f7f8] px-6 relative">
 
-            {/* subtle background pattern */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(0,0,0,0.02),transparent_40%)]"></div>
+      {/* Brand Glow */}
+      <div className="absolute inset-0 
+                      bg-[radial-gradient(circle_at_50%_0%,rgba(76,217,100,0.08),transparent_50%)]">
+      </div>
 
-            {/* Logo */}
-            <img
-                src={assets.logo}
-                alt="logo"
-                className="h-10 mb-10 opacity-90"
+      <div className="relative w-full max-w-md flex flex-col items-center">
+
+        {/* Logo */}
+        <img
+          src={assets.logo}
+          alt="logo"
+          className="h-10 mb-10 opacity-90"
+        />
+
+        {/* Clerk SignIn (NO WRAPPER CARD) */}
+        <div className="w-100">
+          <SignIn
+            appearance={{
+                elements: {
+                card: "rounded-3xl shadow-md border border-slate-200",
+                headerTitle: "text-slate-800",
+                primaryButton: "bg-[#4CD964] hover:bg-[#43c657]"
+                }
+            }}
             />
-
-            {/* Main Card */}
-            <div className="relative w-full max-w-md bg-white rounded-3xl shadow-lg border border-slate-100 p-8">
-
-                <div className="text-center mb-6">
-                    <h1 className="text-2xl font-semibold text-slate-800">
-                        Welcome to Puvi
-                    </h1>
-                    <p className="text-sm text-slate-500 mt-2">
-                        A space to connect, share and feel at home.
-                    </p>
-                </div>
-
-                {/* Clerk SignIn - giữ nguyên */}
-                <SignIn />
-            </div>
-
-            {/* Social Proof - dưới card */}
-            <div className="flex flex-col items-center mt-10 text-center">
-                <div className="flex items-center gap-2">
-                    {Array(5)
-                        .fill(0)
-                        .map((_, i) => (
-                            <Star
-                                key={i}
-                                className="size-4 text-amber-400 fill-amber-400"
-                            />
-                        ))}
-                </div>
-
-                <p className="text-sm text-slate-500 mt-2">
-                    Trusted by 100,000+ people worldwide
-                </p>
-
-                <img
-                    src={assets.group_users}
-                    alt=""
-                    className="h-8 mt-3 opacity-80"
-                />
-            </div>
-
         </div>
-    );
+
+        {/* Social Proof */}
+        <div className="flex flex-col items-center mt-10 text-center space-y-2">
+          <div className="flex items-center gap-1">
+            {Array(5)
+              .fill(0)
+              .map((_, i) => (
+                <Star
+                  key={i}
+                  className="w-4 h-4 text-[#4CD964] fill-[#4CD964]"
+                />
+              ))}
+          </div>
+
+          <p className="text-sm text-slate-500">
+            Trusted by 100,000+ people worldwide
+          </p>
+
+          <img
+            src={assets.group_users}
+            alt=""
+            className="h-8 opacity-80"
+          />
+        </div>
+
+      </div>
+    </div>
+  );
 };
 
 export default Login;
