@@ -49,7 +49,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
                 <Link
                     to="/create-post"
                     onClick={() => setSidebarOpen(false)}
-                    className="flex items-center justify-center gap-2.5 py-3 mt-4 mx-4 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 text-white font-medium shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+                    className="flex items-center justify-center gap-2.5 py-3 mt-4 mx-4 rounded-xl bg-gradient-to-r from-green-600 via-emerald-500 to-lime-500 text-white font-medium shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
                 >
                     <CirclePlus className="w-5 h-5" />
                     Create Post

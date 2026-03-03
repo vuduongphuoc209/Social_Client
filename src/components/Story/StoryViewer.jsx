@@ -65,52 +65,85 @@ const StoryViewer = ({ viewStory, setViewStory }) => {
         }
     };
     return (
+  <div
+    className="fixed inset-0 z-[120] flex items-center justify-center 
+               bg-black/80 backdrop-blur-sm"
+    style={{
+      backgroundColor:
+        viewStory.media_type === "text"
+          ? viewStory.background_color
+          : undefined,
+    }}
+  >
+    {/* PROGRESS BAR */}
+    {viewStory.media_type !== "video" && (
+      <div className="absolute top-0 left-0 w-full h-1 bg-white/20">
         <div
-            className="fixed inset-0 h-screen bg-black bg-opacity-90 z-110 flex items-center justify-center"
-            style={{
-                backgroundColor:
-                    viewStory.media_type === "text"
-                        ? viewStory.background_color
-                        : "#000000",
-            }}
-        >
-            {/* Progress Bar */}
-            <div className="absolute top-0 left-0 w-full h-1 bg-gray-700">
-                <div
-                    className="h-full bg-white transition-all duration-100 linear"
-                    style={{ width: `${progress}%` }}
-                ></div>
-            </div>
-            {/* User Info - Top Left */}
-            <div
-                className="absolute top-4 left-4 
-            flex items-center 
-            space-x-3 p-2 px-4 sm:p-4 sm:px-8 backdrop-blur-2xl rounded bg-black/50"
-            >
-                <img
-                    src={viewStory.user?.profile_picture}
-                    alt=""
-                    className="size-7 sm:size-8 rounded-full object-cover border border-white"
-                />
-                <div className="text-white font-medium flex items-center gap-1.5">
-                    <span>{viewStory.user?.full_name}</span>
-                    <BadgeCheck size={18} />
-                </div>
-            </div>
-            {/* Close Button */}
-            <button
-                onClick={handleClose}
-                className="absolute top-4 right-4 text-white text-3xl font-bold focus:outline-none"
-            >
-                <X className="w-8 h-8 hover:scale-110 transition cursor-pointer" />
-            </button>
+          className="h-full bg-[#4CD964] transition-all duration-100"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+    )}
 
-            {/* Content wrapper */}
-            <div className="max-w-[90vw] max-h-[90vh] flex items-center justify-center">
-                {renderContent()}
-            </div>
+    {/* USER INFO */}
+    <div
+      className="absolute top-4 left-4 flex items-center gap-3 
+                 px-4 py-2 rounded-full 
+                 bg-black/40 backdrop-blur-md"
+    >
+      <img
+        src={viewStory.user?.profile_picture}
+        alt=""
+        className="w-8 h-8 rounded-full object-cover border border-white"
+      />
+
+      <div className="text-white text-sm font-medium flex items-center gap-1">
+        {viewStory.user?.full_name}
+        <BadgeCheck className="w-4 h-4 text-[#4CD964]" />
+      </div>
+    </div>
+
+    {/* CLOSE BUTTON */}
+    <button
+      onClick={handleClose}
+      className="absolute top-4 right-4 p-2 rounded-full 
+                 bg-black/40 backdrop-blur-md 
+                 hover:bg-black/60 transition"
+    >
+      <X className="w-6 h-6 text-white" />
+    </button>
+
+    {/* CONTENT */}
+    <div className="max-w-[95vw] max-h-[95vh] flex items-center justify-center">
+
+      {viewStory.media_type === "image" && (
+        <img
+          src={viewStory.media_url}
+          alt=""
+          className="max-h-[90vh] rounded-xl object-contain shadow-2xl"
+        />
+      )}
+
+      {viewStory.media_type === "video" && (
+        <video
+          src={viewStory.media_url}
+          autoPlay
+          controls
+          onEnded={() => setViewStory(null)}
+          className="max-h-[90vh] rounded-xl shadow-2xl"
+        />
+      )}
+
+      {viewStory.media_type === "text" && (
+        <div className="w-full h-full flex items-center justify-center 
+                        p-10 text-white text-3xl font-semibold text-center">
+          {viewStory.content}
         </div>
-    );
+      )}
+
+    </div>
+  </div>
+);
 };
 
 export default StoryViewer;

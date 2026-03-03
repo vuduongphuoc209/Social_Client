@@ -92,97 +92,138 @@ const StoryModal = ({ setShowModal, fetchStories }) => {
     };
 
     return (
-        <div className="fixed inset-0 z-110 min-h-screen bg-black/80 backdrop-blur text-white flex items-center justify-center p-4">
-            <div className="w-full max-w-md">
-                <div className="text-center mb-4 flex items-center justify-between ">
-                    <button
-                        onClick={() => setShowModal(false)}
-                        className="text-white p-2 cursor-pointer"
-                    >
-                        <ArrowLeft />
-                    </button>
-                    <h2 className="text-lg font-semibold">Create Story</h2>
-                    <span className="w-10"></span>
-                </div>
+  <div className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
 
-                <div
-                    className="rounded-lg h-96 flex items-center justify-center relative"
-                    style={{ backgroundColor: background }}
-                >
-                    {mode === "text" && (
-                        <textarea
-                            className="bg-transparent text-white w-full h-full p-6 text-lg resize-none focus:outline-none"
-                            placeholder="What's on your mind? "
-                            onChange={(e) => setText(e.target.value)}
-                            value={text}
-                        />
-                    )}
-                    {mode === "media" &&
-                        previewUrl &&
-                        (media?.type.startsWith("image") ? (
-                            <img
-                                src={previewUrl}
-                                alt=""
-                                className="object-contain max-h-full"
-                            />
-                        ) : (
-                            <video
-                                src={previewUrl}
-                                className="object-contain max-h-full"
-                            />
-                        ))}
-                </div>
+    <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 relative">
 
-                <div className="flex mt-4 gap-2">
-                    {bgColors.map((color) => (
-                        <button
-                            key={color}
-                            className="w-6 h-6 rounded-full ring cursor-pointer"
-                            style={{ backgroundColor: color }}
-                            onClick={() => setBackground(color)}
-                        />
-                    ))}
-                </div>
-                <div className="flex gap-2 mt-4">
-                    <button
-                        onClick={() => {
-                            setMode("text");
-                            setMedia(null);
-                            setPreviewUrl(null);
-                        }}
-                        className={`flex-1 flex items-center justify-center gap-2 p-2 rounded 
-                            ${mode === "text" ? "bg-white text-black" : "bg-zinc-800"}`}
-                    >
-                        <TextIcon size={18} /> Text
-                    </button>
-                    <label
-                        className={`flex-1 flex items-center justify-center gap-2 p-2 rounded cursor-pointer 
-                        ${mode === "media" ? "bg-white text-black" : " bg-zinc-800"}`}
-                    >
-                        <input
-                            onChange={handleMediaUpload}
-                            type="file"
-                            accept="image/*, video/*"
-                            className="hidden"
-                        />
-                        <Upload size={18} /> Photo/Video
-                    </label>
-                </div>
-                <button
-                    onClick={() =>
-                        toast.promise(handleCreateStory(), {
-                            loading: "Saving...",
-                        })
-                    }
-                    className="flex items-center justify-center gap-2 text-white py-3 mt-4 w-full rounded bg-gradient-to-r
-                 from-cyan-500 to-sky-600 hover:from-cyan-600 hover:to-sky-700 
-                 active:scale-95 transition cursor-pointer"
-                >
-                    <Sparkle size={18} /> Create Story
-                </button>
-            </div>
+      {/* HEADER */}
+      <div className="flex items-center justify-between mb-5">
+        <button
+          onClick={() => setShowModal(false)}
+          className="p-2 rounded-full hover:bg-slate-100 transition"
+        >
+          <ArrowLeft className="w-5 h-5 text-slate-700" />
+        </button>
+
+        <h2 className="text-lg font-semibold text-slate-800">
+          Create Story
+        </h2>
+
+        <div className="w-8" />
+      </div>
+
+      {/* PREVIEW AREA */}
+      <div
+        className="rounded-2xl h-96 flex items-center justify-center 
+                   relative overflow-hidden text-white"
+        style={{ backgroundColor: background }}
+      >
+        {mode === "text" && (
+          <textarea
+            className="bg-transparent w-full h-full p-6 text-lg 
+                       resize-none focus:outline-none 
+                       placeholder-white/70 text-center"
+            placeholder="What’s on your mind?"
+            onChange={(e) => setText(e.target.value)}
+            value={text}
+          />
+        )}
+
+        {mode === "media" && previewUrl && (
+          media?.type.startsWith("image") ? (
+            <img
+              src={previewUrl}
+              alt=""
+              className="object-contain max-h-full"
+            />
+          ) : (
+            <video
+              src={previewUrl}
+              className="object-contain max-h-full"
+              controls
+            />
+          )
+        )}
+      </div>
+
+      {/* COLOR PICKER */}
+      {mode === "text" && (
+        <div className="flex justify-center gap-3 mt-5">
+          {bgColors.map((color) => (
+            <button
+              key={color}
+              onClick={() => setBackground(color)}
+              className={`w-7 h-7 rounded-full transition 
+                         border-2 ${
+                           background === color
+                             ? "border-[#4CD964] scale-110"
+                             : "border-white"
+                         }`}
+              style={{ backgroundColor: color }}
+            />
+          ))}
         </div>
-    );
+      )}
+
+      {/* MODE SWITCH */}
+      <div className="flex gap-3 mt-6">
+        <button
+          onClick={() => {
+            setMode("text");
+            setMedia(null);
+            setPreviewUrl(null);
+          }}
+          className={`flex-1 py-2 rounded-xl text-sm font-medium transition 
+            ${
+              mode === "text"
+                ? "bg-[#4CD964] text-white"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+            }`}
+        >
+          <TextIcon className="inline w-4 h-4 mr-1" />
+          Text
+        </button>
+
+        <label
+          className={`flex-1 py-2 rounded-xl text-sm font-medium 
+            flex items-center justify-center gap-2 cursor-pointer transition
+            ${
+              mode === "media"
+                ? "bg-[#4CD964] text-white"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+            }`}
+        >
+          <input
+            onChange={handleMediaUpload}
+            type="file"
+            accept="image/*, video/*"
+            className="hidden"
+          />
+          <Upload className="w-4 h-4" />
+          Media
+        </label>
+      </div>
+
+      {/* SUBMIT BUTTON */}
+      <button
+        onClick={() =>
+          toast.promise(handleCreateStory(), {
+            loading: "Publishing...",
+          })
+        }
+        className="w-full mt-6 py-3 rounded-xl 
+                   bg-[#4CD964] text-white font-medium 
+                   hover:brightness-95 active:scale-95 
+                   transition flex items-center 
+                   justify-center gap-2"
+      >
+        <Sparkle className="w-4 h-4" />
+        Publish Story
+      </button>
+
+    </div>
+  </div>
+);
 };
 
 export default StoryModal;

@@ -48,46 +48,77 @@ const RecentMessages = () => {
             return () => clearInterval(interval);
         }
     }, [user]);
-    return (
-        <div className="bg-white max-w-xs mt-4 p-4 min-h-20 rounded-md shadow text-xs text-slate-800">
-            <h3 className="font-semibold text-slate-8 mb-4">Recent Messages</h3>
-            <div className="flex flex-col max-h-56  no-scrollbar">
-                {messages.map((message, index) => (
-                    <Link
-                        to={`/messages/${message.from_user_id._id}`}
-                        key={index}
-                        className="flex items-start gap-2 py-2 hover:bg-slate-100"
-                    >
-                        <img
-                            src={message.from_user_id.profile_picture}
-                            alt=""
-                            className="w-8 h-8 rounded-full"
-                        />
-                        <div className="w-full">
-                            <div className="flex justify-between">
-                                <p className="font-medium">
-                                    {message.from_user_id.full_name}
-                                </p>
-                                <p className="text-[10px] text-slate-400">
-                                    {moment(message.createdAt).fromNow()}
-                                </p>
-                            </div>
-                            <div className="flex justify-between">
-                                <p className="text-gray-500">
-                                    {message.text ? message.text : "Media"}
-                                </p>
-                                {!message.seen && (
-                                    <p className="bg-cyan-500 text-white w-4 h-4 flex items-center justify-center rounded-full text-[10px]">
-                                        1
-                                    </p>
-                                )}
-                            </div>
-                        </div>
-                    </Link>
-                ))}
+   return (
+  <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 text-sm">
+
+    {/* Header */}
+    <div className="flex items-center justify-between mb-4">
+      <h3 className="font-semibold text-slate-800">
+        Recent Messages
+      </h3>
+
+      <span className="text-[10px] bg-[#4CD964]/10 text-[#4CD964] px-2 py-1 rounded-full">
+        Live
+      </span>
+    </div>
+
+    {/* Messages */}
+    <div className="flex flex-col max-h-72 overflow-y-auto no-scrollbar">
+
+      {messages.length === 0 && (
+        <p className="text-slate-400 text-xs text-center py-6">
+          No recent messages
+        </p>
+      )}
+
+      {messages.map((message) => (
+        <Link
+          to={`/messages/${message.from_user_id._id}`}
+          key={message._id}
+          className="group flex items-start gap-3 p-3 rounded-xl 
+                     hover:bg-slate-50 transition duration-200"
+        >
+
+          {/* Avatar */}
+          <div className="relative">
+            <img
+              src={message.from_user_id.profile_picture}
+              alt=""
+              className="w-10 h-10 rounded-full object-cover"
+            />
+
+            {!message.seen && (
+              <span className="absolute -top-1 -right-1 
+                               w-3 h-3 bg-[#4CD964] 
+                               rounded-full border-2 border-white" />
+            )}
+          </div>
+
+          {/* Content */}
+          <div className="flex-1 min-w-0">
+
+            <div className="flex justify-between items-center">
+              <p className="font-medium text-slate-800 truncate">
+                {message.from_user_id.full_name}
+              </p>
+
+              <p className="text-[11px] text-slate-400">
+                {moment(message.createdAt).fromNow()}
+              </p>
             </div>
-        </div>
-    );
+
+            <p className="text-slate-500 text-xs truncate mt-1">
+              {message.text ? message.text : "Sent a media"}
+            </p>
+
+          </div>
+        </Link>
+      ))}
+
+    </div>
+
+  </div>
+);
 };
 
 export default RecentMessages;

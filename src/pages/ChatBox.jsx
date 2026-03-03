@@ -131,101 +131,121 @@ const ChatBox = () => {
     }, [messages]);
 
     return (
-        user && (
-            <div className="flex flex-col h-screen">
-                <div
-                    className="flex items-center gap-2 p-2 md:px-10 xl:pl-42 bg-gradient-to-r from-indigo-50 to-purple-50 border-b
-                border-gray-300"
-                >
-                    <img
-                        src={user.profile_picture}
-                        alt=""
-                        className="size-8 rounded-full"
-                    />
-                    <div>
-                        <p className="font-medium">{user.full_name}</p>
-                        <p className="text-sm text-gray-500 -mt-1.5">
-                            @{user.username}
-                        </p>
-                    </div>
+    user && (
+        <div className="flex flex-col h-screen bg-[#f2f2f7]">
+
+            {/* ===== HEADER (iOS style) ===== */}
+            <div className="flex items-center gap-3 px-4 py-3 bg-white border-b border-gray-200 sticky top-0 z-10">
+                <img
+                    src={user.profile_picture}
+                    alt=""
+                    className="w-9 h-9 rounded-full object-cover"
+                />
+                <div>
+                    <p className="font-semibold text-[17px] text-black">
+                        {user.full_name}
+                    </p>
+                    <p className="text-xs text-gray-400 -mt-0.5">
+                        @{user.username}
+                    </p>
                 </div>
-                <div className="p-5 md:px-10 h-full overflow-y-scroll">
-                    <div className="space-y-4 max-w-4xl mx-auto">
-                        {messages
-                            .toSorted(
-                                (a, b) =>
-                                    new Date(a.createdAt) -
-                                    new Date(b.createdAt),
-                            )
-                            .map((message, index) => (
+            </div>
+
+            {/* ===== MESSAGES AREA ===== */}
+            <div className="flex-1 overflow-y-auto px-4 py-6">
+                <div className="max-w-3xl mx-auto space-y-3">
+
+                    {messages
+                        .toSorted(
+                            (a, b) =>
+                                new Date(a.createdAt) -
+                                new Date(b.createdAt),
+                        )
+                        .map((message, index) => {
+                            const isMe = message.to_user_id !== user._id;
+
+                            return (
                                 <div
                                     key={index}
-                                    className={`flex flex-col ${message.to_user_id !== user._id ? "items-start" : "items-end"}`}
+                                    className={`flex ${isMe ? "justify-start" : "justify-end"}`}
                                 >
                                     <div
-                                        className={`p-2 text-sm max-w-sm bg-white text-slate-700 rounded-lg shadow 
-                                            ${message.to_user_id !== user._id ? "rounded-bl-none" : "rounded-br-none"}`}
+                                        className={`
+                                            px-4 py-2 text-[15px] max-w-xs md:max-w-md
+                                            break-words
+                                            ${isMe
+                                                ? "bg-[#c1c1c1] text-black rounded-2xl rounded-bl-md"
+                                                : "bg-[#20b93a] text-white rounded-2xl rounded-br-md"
+                                            }
+                                        `}
                                     >
                                         {message.message_type === "image" && (
                                             <img
                                                 src={message.media_url}
-                                                className="w-full max-w-sm rounded-lg mb-1"
+                                                className="w-full rounded-xl mb-2"
                                                 alt=""
                                             />
                                         )}
 
-                                        <p>{message.text}</p>
+                                        {message.text && (
+                                            <p className="leading-relaxed">
+                                                {message.text}
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
-                            ))}
-                        <div ref={messagesEndRef}></div>
-                    </div>
-                </div>
-                <div className="px-4">
-                    <div
-                        className="flex items-center gap-3 pl-5  p-1.5 bg-white w-full max-w-xl mx-auto border border-gray-200
-                    shadow rounded-full mb-5"
-                    >
-                        <input
-                            ref={inputRef}
-                            type="text"
-                            className="flex-1 outline-none text-slate-700"
-                            placeholder="Type a message..."
-                            onKeyDown={handleKeyDown}
-                            onChange={(e) => setText(e.target.value)}
-                            value={text}
-                        />
-                        <label htmlFor="image">
-                            {image ? (
-                                <img
-                                    src={URL.createObjectURL(image)}
-                                    alt=""
-                                    className="h-8 rounded"
-                                />
-                            ) : (
-                                <ImageIcon className="size-7 text-gray-400 cursor-pointer" />
-                            )}
-                            <input
-                                type="file"
-                                id="image"
-                                accept="image/*"
-                                hidden
-                                onChange={(e) => setImage(e.target.files[0])}
-                            />
-                        </label>
+                            );
+                        })}
 
-                        <button
-                            onClick={sendMessage}
-                            className="bg-gradient-to-br from-indigo-500 to-cyan-600 hover:from-indigo-700
-                        hover:to-blue-800 active:scale-95 cursor-pointer text-white p-2 rounded-full"
-                        >
-                            <SendHorizonal size={18} />
-                        </button>
-                    </div>
+                    <div ref={messagesEndRef}></div>
                 </div>
             </div>
-        )
-    );
+
+            {/* ===== INPUT BAR (iMessage style) ===== */}
+            <div className="bg-white border-t border-gray-200 px-4 py-3">
+                <div className="flex items-center gap-3 bg-[#f2f2f7] rounded-full px-4 py-2">
+
+                    <input
+                        ref={inputRef}
+                        type="text"
+                        className="flex-1 bg-transparent outline-none text-[15px] text-black placeholder-gray-400"
+                        placeholder="iMessage"
+                        onKeyDown={handleKeyDown}
+                        onChange={(e) => setText(e.target.value)}
+                        value={text}
+                    />
+
+                    <label htmlFor="image" className="cursor-pointer">
+                        {image ? (
+                            <img
+                                src={URL.createObjectURL(image)}
+                                alt=""
+                                className="h-8 rounded-lg"
+                            />
+                        ) : (
+                            <ImageIcon className="w-6 h-6 text-gray-400" />
+                        )}
+                        <input
+                            type="file"
+                            id="image"
+                            accept="image/*"
+                            hidden
+                            onChange={(e) => setImage(e.target.files[0])}
+                        />
+                    </label>
+
+                    <button
+                        onClick={sendMessage}
+                        className="bg-[#4CD964] active:scale-95 transition text-white p-2 rounded-full disabled:opacity-40"
+                        disabled={isSending}
+                    >
+                        <SendHorizonal size={18} />
+                    </button>
+                </div>
+            </div>
+        </div>
+    )
+);
 };
 
 export default ChatBox;

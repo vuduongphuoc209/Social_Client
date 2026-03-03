@@ -52,94 +52,100 @@ const Profile = () => {
         }
     }, [profileId , currentUser]);
 
-    return user ? (
-        <div className="relative h-full overflow-y-scroll bg-gray-50 p-6">
-            <div className="max-w-3xl mx-auto">
-                {/* Profile cARD  */}
-                <div className="bg-white rounded-2xl shadow overflow-hidden">
-                    {/* Cover Photo */}
-                    <div className="h-40 md:h-56 bg-gradient-to-r from-cyan-200 via-purple-200 to-pink-200">
-                        {user.cover_photo && (
-                            <img
-                                src={user.cover_photo}
-                                alt=""
-                                className="w-full h-full object-cover"
-                            />
-                        )}
-                    </div>
-                    {/* uSER  Info */}
-                    <UserProfileInfo
-                        user={user}
-                        posts={posts}
-                        profileId={profileId}
-                        setShowEdit={setShowEdit}
-                    />
-                </div>
-                {/* Tabs */}
-                <div className="mt-6">
-                    <div className="bg-white rounded-xl shadow p-1 flex max-w-md mx-auto">
-                        {["posts", "media", "likes"].map((tab) => (
-                            <button
-                                onClick={() => setActiveTab(tab)}
-                                key={tab}
-                                className={`flex-1 px-4 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer
-                            ${activeTab === tab ? "bg-cyan-600 text-white" : " text-gray-600 hover:text-gray-900"}`}
-                            >
-                                {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                            </button>
-                        ))}
-                    </div>
-                    {/* Posts */}
-                    {activeTab === "posts" && (
-                        <div className="mt-6 flex flex-col items-center gap-6">
-                            {posts.map((post) => (
-                                <PostCard key={post._id} post={post} />
-                            ))}
-                        </div>
-                    )}
-                    {/* Media */}
-                    {activeTab === "media" && (
-                        <div className="flex flex-wrap mt-6 max-w-6xl">
-                            {posts
-                                .filter((post) => post.image_urls.length > 0)
-                                .map((post) => (
-                                    <>
-                                        {post.image_urls.map((image, index) => (
-                                            <Link
-                                                target="_blank"
-                                                to={image}
-                                                key={index}
-                                                className="relative group"
-                                            >
-                                                <img
-                                                    src={image}
-                                                    key={index}
-                                                    className="w-64 aspect-video object-cover"
-                                                    alt=""
-                                                />
-                                                <p
-                                                    className="absolute bottom-0 right-0 text-xs p-1 px-3 backdrop-blur-xl text-white opacity-0
-                                                group-hover:opacity-100 transition duration-300"
-                                                >
-                                                    Posted{" "}
-                                                    {moment(
-                                                        post.createdAt,
-                                                    ).fromNow()}
-                                                </p>
-                                            </Link>
-                                        ))}
-                                    </>
-                                ))}
-                        </div>
-                    )}
-                </div>
-            </div>
-            {/* Edit Profile Modal */}
-            {showEdit && <ProfileModal setShowEdit={setShowEdit} />}
+   return user ? (
+  <div className="min-h-screen bg-slate-100/60 py-10 px-4 md:px-8">
+    <div className="max-w-4xl mx-auto space-y-8">
+
+      {/* PROFILE CARD */}
+      <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+
+        {/* Cover */}
+        <div className="h-48 md:h-60 bg-slate-200 relative">
+          {user.cover_photo && (
+            <img
+              src={user.cover_photo}
+              alt=""
+              className="w-full h-full object-cover"
+            />
+          )}
         </div>
-    ) : (
-        <Loading />
-    );
+
+        <UserProfileInfo
+          user={user}
+          posts={posts}
+          profileId={profileId}
+          setShowEdit={setShowEdit}
+        />
+      </div>
+
+      {/* TABS */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-6">
+
+        <div className="flex justify-center gap-10 border-b border-slate-200">
+          {["posts", "media", "likes"].map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`relative pb-3 text-sm font-medium transition
+              ${
+                activeTab === tab
+                  ? "text-slate-900"
+                  : "text-slate-500 hover:text-slate-700"
+              }`}
+            >
+              {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              {activeTab === tab && (
+                <span className="absolute left-0 bottom-0 w-full h-[2px] bg-slate-900 rounded-full"></span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* POSTS */}
+        {activeTab === "posts" && (
+          <div className="mt-8 flex flex-col items-center gap-6">
+            {posts.map((post) => (
+              <PostCard key={post._id} post={post} />
+            ))}
+          </div>
+        )}
+
+        {/* MEDIA */}
+        {activeTab === "media" && (
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-8">
+            {posts
+              .filter((post) => post.image_urls.length > 0)
+              .map((post) =>
+                post.image_urls.map((image, index) => (
+                  <Link
+                    target="_blank"
+                    to={image}
+                    key={index}
+                    className="group relative"
+                  >
+                    <img
+                      src={image}
+                      className="w-full aspect-video object-cover rounded-xl"
+                      alt=""
+                    />
+                    <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition rounded-xl flex items-end p-2">
+                      <p className="text-xs text-white">
+                        {moment(post.createdAt).fromNow()}
+                      </p>
+                    </div>
+                  </Link>
+                ))
+              )}
+          </div>
+        )}
+      </div>
+    </div>
+
+    {showEdit && <ProfileModal setShowEdit={setShowEdit} />}
+  </div>
+) : (
+  <Loading />
+);
 };
 
 export default Profile;

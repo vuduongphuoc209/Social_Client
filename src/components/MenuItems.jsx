@@ -14,13 +14,13 @@ const MenuItems = ({ setSidebarOpen }) => {
                     className={({ isActive }) =>
                         `group relative flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
                             isActive
-                                ? "bg-gradient-to-r from-blue-50 to-cyan-50 text-blue-700 shadow-sm border border-blue-100"
+                                ? "bg-gradient-to-r from-blue-50 to-cyan-50 text-green-700 shadow-sm border border-blue-100"
                                 : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                         }`
                     }
                 >
                     <Icon className={`w-5 h-5 transition-colors duration-200 ${
-                        ({ isActive }) => isActive ? "text-blue-600" : "text-gray-500 group-hover:text-gray-700"
+                        ({ isActive }) => isActive ? "text-green-600" : "text-gray-500 group-hover:text-gray-700"
                     }`} />
                     <span className="font-medium">{label}</span>
                     

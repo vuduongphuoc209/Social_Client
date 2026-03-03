@@ -6,30 +6,56 @@ const Notification = ({t, message}) => {
     const navigate = useNavigate()
     
     return (
-        <div className={`max-w-md w-full bg-white shadow-lg rounded-lg flex border border-gray-300 hover:scale-105 transition-transform duration-200`}>
-            <div className='flex-1 p-4'>
-                <div className='flex items-start'> 
-                    <img src={message.from_user_id?.profile_picture || `https://ui-avatars.com/api/?name=${message.from_user_id?.full_name || 'User'}&background=random`} alt="" className='h-10 w-10 rounded-full flex-shrink-0 mt-0.5' />
-                    <div className='ml-3 flex-1'>
-                        <p className='text-sm font-medium text-gray-900'>
-                            {message.from_user_id?.full_name || 'Unknown User'}
-                        </p>
-                        <p className='text-sm text-gray-500'>
-                            {message.text?.slice(0,50) || 'Sent a message'}
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div className='flex border-1 border-gray-200'>
-                <button onClick={() => {
-                    navigate(`/messages/${message.from_user_id?._id}`)
-                    toast.dismiss(t.id)
-                }} className='p-4 text-indigo-600 font-semibold'>
-                    Reply
-                </button>
-            </div>
+  <div
+    className="max-w-md w-full bg-white rounded-2xl 
+               shadow-md border border-slate-200 
+               flex overflow-hidden 
+               transition duration-200 hover:shadow-lg"
+  >
+    {/* Left Content */}
+    <div className="flex-1 p-4">
+      <div className="flex items-start gap-3">
+
+        {/* Avatar */}
+        <img
+          src={
+            message.from_user_id?.profile_picture ||
+            `https://ui-avatars.com/api/?name=${message.from_user_id?.full_name || "User"}`
+          }
+          alt=""
+          className="h-11 w-11 rounded-full object-cover"
+        />
+
+        {/* Text */}
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-slate-800 truncate">
+            {message.from_user_id?.full_name || "Unknown User"}
+          </p>
+
+          <p className="text-sm text-slate-500 truncate mt-1">
+            {message.text?.slice(0, 60) || "Sent a message"}
+          </p>
         </div>
-    )
+
+      </div>
+    </div>
+
+    {/* Right Action */}
+    <button
+      onClick={() => {
+        navigate(`/messages/${message.from_user_id?._id}`);
+        toast.dismiss(t.id);
+      }}
+      className="px-5 flex items-center 
+                 bg-[#4CD964]/10 text-[#4CD964] 
+                 text-sm font-semibold 
+                 hover:bg-[#4CD964]/20 
+                 transition"
+    >
+      Reply
+    </button>
+  </div>
+);
 }
 
 export default Notification

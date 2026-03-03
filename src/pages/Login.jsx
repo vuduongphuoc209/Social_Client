@@ -5,54 +5,58 @@ import { SignIn } from "@clerk/clerk-react";
 
 const Login = () => {
     return (
-        <div className="min-h-screen flex flex-col md:flex-row">
-            {/* background image */}
+        <div className="relative min-h-screen flex flex-col items-center justify-center bg-slate-50 px-6">
+
+            {/* subtle background pattern */}
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(0,0,0,0.02),transparent_40%)]"></div>
+
+            {/* Logo */}
             <img
-                src={assets.bgImage}
+                src={assets.logo}
                 alt="logo"
-                className="absolute top-0 left-0 -z-1 w-full h-full object-cover"
+                className="h-10 mb-10 opacity-90"
             />
-            {/* left side : Branding */}
-            <div className="flex-1 flex flex-col items-start justify-between p-6 md:p -10 lg:pl-40">
-                <img
-                    src={assets.logo}
-                    alt="logo"
-                    className="h-12 object-contain"
-                />
-                <div>
-                    <div className="flex items-center gap-3 mb-4 max:md:mt-10">
-                        <img
-                            src={assets.group_users}
-                            alt=""
-                            className="h-8 m:d-10"
-                        />
-                        <div>
-                            <div className="flex">
-                                {Array(5)
-                                    .fill(0)
-                                    .map((_, i) => (
-                                        <Star
-                                            key={i}
-                                            className="size-4 md:size-4.5 text-transparent fill-amber-500"
-                                        />
-                                    ))}
-                            </div>
-                            <p>Used by 100k+ developers</p>
-                        </div>
-                    </div>
-                    <h1 className="text-3xl md:text-5xl md:pd-2 font-bold bg-gradient-to-r from-cyan-950 to-cyan-800 bg-clip-text text-transparent">
-                        More than just friends truly connect
+
+            {/* Main Card */}
+            <div className="relative w-full max-w-md bg-white rounded-3xl shadow-lg border border-slate-100 p-8">
+
+                <div className="text-center mb-6">
+                    <h1 className="text-2xl font-semibold text-slate-800">
+                        Welcome to Puvi
                     </h1>
-                    <p className="text-xl md:text-3xl text-cyan-900 max-w-72 md:max-w-md">
-                        connect with global community on puvi.
+                    <p className="text-sm text-slate-500 mt-2">
+                        A space to connect, share and feel at home.
                     </p>
                 </div>
-                <span className="md:h-10"></span>
-            </div>
-            {/* Right side : Login Form */}
-            <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
+
+                {/* Clerk SignIn - giữ nguyên */}
                 <SignIn />
             </div>
+
+            {/* Social Proof - dưới card */}
+            <div className="flex flex-col items-center mt-10 text-center">
+                <div className="flex items-center gap-2">
+                    {Array(5)
+                        .fill(0)
+                        .map((_, i) => (
+                            <Star
+                                key={i}
+                                className="size-4 text-amber-400 fill-amber-400"
+                            />
+                        ))}
+                </div>
+
+                <p className="text-sm text-slate-500 mt-2">
+                    Trusted by 100,000+ people worldwide
+                </p>
+
+                <img
+                    src={assets.group_users}
+                    alt=""
+                    className="h-8 mt-3 opacity-80"
+                />
+            </div>
+
         </div>
     );
 };

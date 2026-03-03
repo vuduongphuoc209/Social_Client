@@ -1,72 +1,80 @@
 import React from "react";
-// import { dummyConnectionsData } from "../assets/assets"; 
 import { Eye, MessageSquare } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 const Messages = () => {
-    const { connections } = useSelector((state) => state.connections)
+    const { connections } = useSelector((state) => state.connections);
     const navigate = useNavigate();
+
     return (
-        <div className="min-h screen relative bg-slate-50">
-            <div className="max-w-6xl mx-auto p-6">
-                {/* Title */}
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-slate-900 mb-2">
+        <div className="min-h-screen bg-[#f2f2f7]">
+            <div className="max-w-3xl mx-auto px-4 py-8">
+
+                {/* iOS Title */}
+                <div className="mb-6">
+                    <h1 className="text-4xl font-semibold text-black">
                         Messages
                     </h1>
-                    <p className="text-slate-600">
-                        Talk to your friends and family
-                    </p>
                 </div>
-                {/* Connected Users */}
-                <div className="flex flex-col gap-3">
+
+                {/* Chat List */}
+                <div className="bg-white rounded-3xl shadow-sm overflow-hidden divide-y divide-gray-100">
+
                     {connections.map((user) => (
                         <div
                             key={user._id}
-                            className="max-w-xl flex flex-wrap gap-5 p-6 bg-white shadow rounded-md"
+                            onClick={() => navigate(`/messages/${user._id}`)}
+                            className="flex items-center gap-4 px-5 py-4 hover:bg-gray-50 transition cursor-pointer"
                         >
-                            <img
-                                src={user.profile_picture}
-                                alt=""
-                                className="rounded-full size-12 mx-auto"
-                            />
-                            <div className="flex-1">
-                                <p className="font-medium text-slate-700">
-                                    {user.full_name}
-                                </p>
-                                <p className="text-slate-500">
-                                    @{user.username}
-                                </p>
-                                <p className="text-sm text-gray-600">
-                                    {user.bio}
+                            {/* Avatar */}
+                            <div className="relative">
+                                <img
+                                    src={user.profile_picture}
+                                    alt=""
+                                    className="w-14 h-14 rounded-full object-cover"
+                                />
+
+                                {/* Online Dot (giả lập UI) */}
+                                <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full"></span>
+                            </div>
+
+                            {/* User Info */}
+                            <div className="flex-1 min-w-0">
+                                <div className="flex justify-between items-center">
+                                    <p className="font-semibold text-[17px] text-black truncate">
+                                        {user.full_name}
+                                    </p>
+
+                                    {/* Fake time UI */}
+                                    <span className="text-xs text-gray-400">
+                                        2m
+                                    </span>
+                                </div>
+
+                                <p className="text-sm text-gray-500 truncate">
+                                    {user.bio || "Say hello 👋"}
                                 </p>
                             </div>
-                            <div className="flex flex-col gap-2 mt-4">
+
+                            {/* Right actions (hidden like iOS minimal) */}
+                            <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100">
                                 <button
-                                    onClick={() =>
-                                        navigate(`/messages/${user._id}`)
-                                    }
-                                    className="size-10 flex items-center justify-center text-sm 
-                                    rounded bg-slate-100 hover:bg-slate-200
-                                text-slate-800 active:scale-95 transition cursor-pointer gap-1"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        navigate(`/profile/${user._id}`);
+                                    }}
+                                    className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition"
                                 >
-                                    <MessageSquare className="w-4 h-4" />
-                                </button>
-                                <button
-                                    onClick={() =>
-                                        navigate(`/profile/${user._id}`)
-                                    }
-                                    className="size-10 flex items-center justify-center text-sm 
-                                    rounded bg-slate-100 hover:bg-slate-200
-                                text-slate-800 active:scale-95 transition cursor-pointer"
-                                >
-                                    <Eye className="w-4 h-4" />
+                                    <Eye className="w-4 h-4 text-gray-600" />
                                 </button>
                             </div>
                         </div>
                     ))}
                 </div>
+
+                {/* Bottom spacing like iOS */}
+                <div className="h-10"></div>
             </div>
         </div>
     );

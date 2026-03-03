@@ -34,85 +34,112 @@ const StoriesBar = () => {
         fetchStories();
     }, []);
     return (
-        <div className="w-screen sm:w-[calc(100vw-240px)] lg:max-w-2xl no-scrollbar overflow-x-auto px-4">
-            <div className="flex gap-4 pb-5">
-                {/* add stories card*/}
-                <div
-                    onClick={() => setShowModal(true)}
-                    className="rounded-lg shadow-sm min-w-30 max-w-30 max-h-40 aspect-[3/4] 
-                cursor-pointer hover:shadow-lg transition-all duration-200 border-2 border-dashed 
-                border-sky-300 bg-gradient-to-b from-sky-50 to-white"
-                >
-                    <div className="h-full flex flex-col items-center justify-center p-4">
-                        <div className="size-10 bg-sky-500 rounded-full flex items-center justify-center mb-3">
-                            <Plus className="w-5 h-3 text-white" />
-                        </div>
-                        <p className="text-sm font-medium text-slate-700 text-center">
-                            Create Story
-                        </p>
-                    </div>
-                </div>
-                {/*  story cards */}
-                {stories.map((story, index) => (
-                    <div
-                        onClick={() => setViewStory(story)}
-                        key={index}
-                        className={`relative rounded-lg shadow min-w-30 max-w-30 max-h-40 cursor-pointer hover:shadow-lg transition-all
-                    duration-200 hover:from-cyan-700 hover:to-sky-800 active:scale-95`}
-                        style={{ 
-                            backgroundColor: story.background_color || '#41b0bc',
-                            backgroundImage: story.media_type === 'text' ? 'none' : undefined
-                        }}
-                    >
-                        <img
-                            src={story.user?.profile_picture || `https://ui-avatars.com/api/?name=${story.user?.full_name || 'User'}&background=random`}
-                            alt=""
-                            className="absolute size-8 top-3 left-3 z-10 rounded-full 
-                        ring ring-gray-100 shadow"
-                            onError={(e) => {
-                                e.target.src = `https://ui-avatars.com/api/?name=${story.user?.full_name || 'User'}&background=random`
-                            }}
-                        />
-                        <p className="absolute top-18 left-3 text-white/60 text-sm truncate max-w-24">
-                            {story.content || 'Story'}
-                        </p>
-                        <p className="text-white absolute bottom-1 right-2 z-10 text-xs">
-                            {moment(story.createdAt).fromNow()}
-                        </p>
-                        {story.media_type !== "text" && story.media_url && (
-                            <div className="absolute inset-0 z-1 rounded-lg bg-black overflow-hidden">
-                                {story.media_type === "image" ? (
-                                    <img
-                                        src={story.media_url}
-                                        alt=""
-                                        className="h-full w-full object-cover hover:scale-110 transition duration-500 opacity-70 hover:opacity-80"
-                                    />
-                                ) : (
-                                    <video
-                                        src={story.media_url}
-                                        className="h-full w-full object-cover hover:scale-110 transition duration-500 opacity-70 hover:opacity-80"
-                                    />
-                                )}
-                            </div>
-                        )}
-                    </div>
-                ))}
-            </div>
-            {/* add story modal */}
-            {showModal && (
-                <StoryModal
-                    setShowModal={setShowModal}
-                    fetchStories={fetchStories}
-                />
+        <div className="w-full lg:max-w-2xl overflow-x-auto no-scrollbar px-4">
+  <div className="flex gap-4 pb-6">
+
+    {/* CREATE STORY CARD */}
+    <div
+      onClick={() => setShowModal(true)}
+      className="relative min-w-[110px] aspect-[3/4] rounded-2xl 
+                 bg-white border border-slate-200 
+                 shadow-sm hover:shadow-md 
+                 transition cursor-pointer 
+                 active:scale-95 flex flex-col 
+                 items-center justify-center"
+    >
+      <div className="w-12 h-12 rounded-full 
+                      bg-[#4CD964] flex 
+                      items-center justify-center 
+                      shadow-md mb-3">
+        <Plus className="w-5 h-5 text-white" />
+      </div>
+
+      <p className="text-sm font-medium text-slate-700">
+        Your Story
+      </p>
+    </div>
+
+
+    {/* STORY CARDS */}
+    {stories.map((story, index) => (
+      <div
+        key={index}
+        onClick={() => setViewStory(story)}
+        className="relative min-w-[110px] aspect-[3/4] 
+                   rounded-2xl overflow-hidden 
+                   cursor-pointer shadow-sm 
+                   hover:shadow-lg transition 
+                   active:scale-95"
+      >
+        {/* Background */}
+        {story.media_type !== "text" && story.media_url ? (
+          <div className="absolute inset-0">
+            {story.media_type === "image" ? (
+              <img
+                src={story.media_url}
+                alt=""
+                className="h-full w-full object-cover 
+                           hover:scale-110 transition duration-500"
+              />
+            ) : (
+              <video
+                src={story.media_url}
+                className="h-full w-full object-cover"
+              />
             )}
-            {/* View story modal */}
-            {viewStory && (
-                <StoryViewer
-                    viewStory={viewStory}
-                    setViewStory={setViewStory}
-                />
-            )}
+            <div className="absolute inset-0 bg-black/30" />
+          </div>
+        ) : (
+          <div
+            className="absolute inset-0 flex items-center justify-center p-3 text-white text-sm text-center"
+            style={{
+              backgroundColor: story.background_color || "#4CD964",
+            }}
+          >
+            {story.content}
+          </div>
+        )}
+
+        {/* Avatar Ring */}
+        <div className="absolute top-3 left-3 p-[2px] rounded-full bg-[#4CD964]">
+          <img
+            src={
+              story.user?.profile_picture ||
+              `https://ui-avatars.com/api/?name=${story.user?.full_name || "User"}`
+            }
+            alt=""
+            className="w-9 h-9 rounded-full object-cover border-2 border-white"
+          />
         </div>
+
+        {/* Username */}
+        <p className="absolute bottom-6 left-3 text-white text-xs font-medium truncate max-w-[80px]">
+          {story.user?.username}
+        </p>
+
+        {/* Time */}
+        <p className="absolute bottom-2 right-3 text-white/80 text-[10px]">
+          {moment(story.createdAt).fromNow()}
+        </p>
+      </div>
+    ))}
+
+  </div>
+
+  {showModal && (
+    <StoryModal
+      setShowModal={setShowModal}
+      fetchStories={fetchStories}
+    />
+  )}
+
+  {viewStory && (
+    <StoryViewer
+      viewStory={viewStory}
+      setViewStory={setViewStory}
+    />
+  )}
+</div>
     );
 };
 
