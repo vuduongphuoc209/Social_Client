@@ -109,7 +109,7 @@ const Connections = () => {
             </div>
 
             {/* ===== TABS ===== */}
-            <div className="inline-flex bg-white p-1 rounded-full shadow-sm border border-gray-200 mb-8">
+            <div className="inline-flex flex-wrap bg-white p-1 rounded-xl shadow-sm border border-gray-200 mb-8">
                 {dataArray.map((tab) => (
                     <button
                         key={tab.label}
