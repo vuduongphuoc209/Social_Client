@@ -1,15 +1,29 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { assets } from "../assets/assets";
 import { Link, useNavigate } from "react-router-dom";
 import MenuItems from "./MenuItems";
-import { CirclePlus, LogOut, Settings, HelpCircle } from "lucide-react";
+import { CirclePlus, LogOut, HelpCircle } from "lucide-react";
 import { UserButton, useClerk } from "@clerk/clerk-react";
 import { useSelector } from "react-redux";
+import SettingsDropdown from "./SettingsDropdown";
 
 function Sidebar({ sidebarOpen, setSidebarOpen }) {
     const navigate = useNavigate();
     const user = useSelector((state) => state.user.value);
     const { signOut } = useClerk();
+    
+    // State for settings and support
+    const [isDarkMode, setIsDarkMode] = useState(false);
+    const [language, setLanguage] = useState('en');
+
+    // Apply dark mode to document
+    useEffect(() => {
+        if (isDarkMode) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    }, [isDarkMode]);
 
     return (
         <div
@@ -57,14 +71,19 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
 
                 {/* Additional Options */}
                 <div className="mt-6 space-y-1 px-4">
-                    <button className="w-full flex items-center gap-3 px-4 py-2.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors duration-200">
-                        <Settings className="w-4 h-4" />
-                        <span className="text-sm font-medium">Settings</span>
-                    </button>
-                    <button className="w-full flex items-center gap-3 px-4 py-2.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors duration-200">
+                    <SettingsDropdown 
+                        isDarkMode={isDarkMode}
+                        setIsDarkMode={setIsDarkMode}
+                        language={language}
+                        setLanguage={setLanguage}
+                    />
+                    <Link
+                        to="/support"
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                    >
                         <HelpCircle className="w-4 h-4" />
                         <span className="text-sm font-medium">Help & Support</span>
-                    </button>
+                    </Link>
                 </div>
             </div>
 
@@ -93,6 +112,8 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
                     </button>
                 </div>
             </div>
+            
+            
         </div>
     );
 }

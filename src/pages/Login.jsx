@@ -48,14 +48,8 @@ const Login = () => {
           </div>
 
           <p className="text-sm text-slate-500">
-            Trusted by 100,000+ people worldwide
+            Có hơn 100,000+ người dùng trên toàn thế giới
           </p>
-
-          <img
-            src={assets.group_users}
-            alt=""
-            className="h-8 opacity-80"
-          />
         </div>
 
       </div>
