@@ -11,17 +11,17 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
     const navigate = useNavigate();
     const user = useSelector((state) => state.user.value);
     const { signOut } = useClerk();
-    
+
     // State for settings and support
     const [isDarkMode, setIsDarkMode] = useState(false);
-    const [language, setLanguage] = useState('en');
+    const [language, setLanguage] = useState("en");
 
     // Apply dark mode to document
     useEffect(() => {
         if (isDarkMode) {
-            document.documentElement.classList.add('dark');
+            document.documentElement.classList.add("dark");
         } else {
-            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.remove("dark");
         }
     }, [isDarkMode]);
 
@@ -58,7 +58,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
             {/* Navigation Menu */}
             <div className="flex-1 px-4 py-2">
                 <MenuItems setSidebarOpen={setSidebarOpen} />
-                
+
                 {/* Create Post Button */}
                 <Link
                     to="/create-post"
@@ -66,12 +66,12 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
                     className="flex items-center justify-center gap-2.5 py-3 mt-4 mx-4 rounded-xl bg-gradient-to-r from-green-600 via-emerald-500 to-lime-500 text-white font-medium shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
                 >
                     <CirclePlus className="w-5 h-5" />
-                    Create Post
+                    Tạo bài viết
                 </Link>
 
                 {/* Additional Options */}
                 <div className="mt-6 space-y-1 px-4">
-                    <SettingsDropdown 
+                    <SettingsDropdown
                         isDarkMode={isDarkMode}
                         setIsDarkMode={setIsDarkMode}
                         language={language}
@@ -82,7 +82,9 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
                         className="w-full flex items-center gap-3 px-4 py-2.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors duration-200"
                     >
                         <HelpCircle className="w-4 h-4" />
-                        <span className="text-sm font-medium">Help & Support</span>
+                        <span className="text-sm font-medium">
+                            Trợ giúp & Hỗ trợ
+                        </span>
                     </Link>
                 </div>
             </div>
@@ -112,8 +114,6 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
                     </button>
                 </div>
             </div>
-            
-            
         </div>
     );
 }

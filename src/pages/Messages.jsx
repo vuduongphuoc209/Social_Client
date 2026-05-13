@@ -10,17 +10,15 @@ const Messages = () => {
     return (
         <div className="min-h-screen bg-[#f2f2f7]">
             <div className="max-w-3xl mx-auto px-4 py-8">
-
                 {/* iOS Title */}
                 <div className="mb-6">
                     <h1 className="text-4xl font-semibold text-black">
-                        Messages
+                        Tin nhắn
                     </h1>
                 </div>
 
                 {/* Chat List */}
                 <div className="bg-white rounded-3xl shadow-sm overflow-hidden divide-y divide-gray-100">
-
                     {connections.map((user) => (
                         <div
                             key={user._id}

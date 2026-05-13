@@ -1,20 +1,28 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Settings, Moon, Sun, Globe, ChevronDown } from 'lucide-react';
+import React, { useState, useRef, useEffect } from "react";
+import { Settings, Moon, Sun, Globe, ChevronDown } from "lucide-react";
 
-function SettingsDropdown({ isDarkMode, setIsDarkMode, language, setLanguage }) {
+function SettingsDropdown({
+    isDarkMode,
+    setIsDarkMode,
+    language,
+    setLanguage,
+}) {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
 
     useEffect(() => {
         function handleClickOutside(event) {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+            if (
+                dropdownRef.current &&
+                !dropdownRef.current.contains(event.target)
+            ) {
                 setIsOpen(false);
             }
         }
 
-        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener("mousedown", handleClickOutside);
         return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener("mousedown", handleClickOutside);
         };
     }, []);
 
@@ -29,10 +37,10 @@ function SettingsDropdown({ isDarkMode, setIsDarkMode, language, setLanguage }) 
     };
 
     const languages = [
-        { code: 'en', name: 'English' },
-        { code: 'vi', name: 'Tiếng Việt' },
-        { code: 'ja', name: '日本語' },
-        { code: 'ko', name: '한국어' },
+        { code: "en", name: "English" },
+        { code: "vi", name: "Tiếng Việt" },
+        { code: "ja", name: "日本語" },
+        { code: "ko", name: "한국어" },
     ];
 
     return (
@@ -43,9 +51,11 @@ function SettingsDropdown({ isDarkMode, setIsDarkMode, language, setLanguage }) 
             >
                 <div className="flex items-center gap-3">
                     <Settings className="w-4 h-4" />
-                    <span className="text-sm font-medium">Settings</span>
+                    <span className="text-sm font-medium">Cài đặt</span>
                 </div>
-                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                />
             </button>
 
             {isOpen && (
@@ -65,7 +75,7 @@ function SettingsDropdown({ isDarkMode, setIsDarkMode, language, setLanguage }) 
                         <div className="flex-1 text-left">
                             <p className="text-sm font-medium">Dark Mode</p>
                             <p className="text-xs text-gray-500">
-                                {isDarkMode ? 'On' : 'Off'}
+                                {isDarkMode ? "On" : "Off"}
                             </p>
                         </div>
                     </button>
@@ -75,17 +85,21 @@ function SettingsDropdown({ isDarkMode, setIsDarkMode, language, setLanguage }) 
                         <div className="px-4 py-2">
                             <div className="flex items-center gap-2 mb-2">
                                 <Globe className="w-4 h-4 text-gray-600" />
-                                <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Language</p>
+                                <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                                    Ngôn ngữ
+                                </p>
                             </div>
                             <div className="space-y-1">
                                 {languages.map((lang) => (
                                     <button
                                         key={lang.code}
-                                        onClick={() => changeLanguage(lang.code)}   
+                                        onClick={() =>
+                                            changeLanguage(lang.code)
+                                        }
                                         className={`w-full text-left px-3 py-2 text-sm rounded-md transition-colors duration-200 cursor-pointer ${
                                             language === lang.code
-                                                ? 'bg-indigo-50 text-indigo-700 font-medium'
-                                                : 'text-gray-700 hover:bg-gray-50'
+                                                ? "bg-indigo-50 text-indigo-700 font-medium"
+                                                : "text-gray-700 hover:bg-gray-50"
                                         }`}
                                     >
                                         {lang.name}

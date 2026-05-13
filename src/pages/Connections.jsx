@@ -7,206 +7,217 @@ import {
     MessageSquare,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import {useSelector , useDispatch} from 'react-redux'
+import { useSelector, useDispatch } from "react-redux";
 import { useAuth } from "@clerk/clerk-react";
 import { fetchConnections } from "../features/connections/connectionsSlice";
 import api from "../api/axios";
 import toast from "react-hot-toast";
 
 const Connections = () => {
-    const [currentTab, setCurrentTab] = useState("Followers");
+    const [currentTab, setCurrentTab] = useState("Người theo dõi");
 
     const navigate = useNavigate();
-    const dispatch = useDispatch()
+    const dispatch = useDispatch();
 
-    const {getToken} = useAuth()
+    const { getToken } = useAuth();
 
-    const {connections, pendingConnections, followers, following} = useSelector((state) => state.connections)
+    const { connections, pendingConnections, followers, following } =
+        useSelector((state) => state.connections);
 
     const dataArray = [
-        { label: "Followers", value: followers, icon: Users },
-        { label: "Following", value: following, icon: UserCheck },
-        { label: "Pending", value: pendingConnections, icon: UserRoundPen },
-        { label: "Connections", value: connections, icon: UserPlus },
+        { label: "Người theo dõi", value: followers, icon: Users },
+        { label: "Đang theo dõi", value: following, icon: UserCheck },
+        { label: "Đang chờ", value: pendingConnections, icon: UserRoundPen },
+        { label: "Bạn bè", value: connections, icon: UserPlus },
     ];
     // Ham Xu Ly Huy Ket Ban
     const handleUnfollow = async (userId) => {
         try {
-            const {data} = await api.post('/api/user/unfollow', {id: userId}, {
-                headers: {
-                    Authorization: `Bearer ${await getToken()}`
-                }
-            })
-            if(data.success) {
-                toast.success(data.message)
-                dispatch(fetchConnections(await getToken()))
+            const { data } = await api.post(
+                "/api/user/unfollow",
+                { id: userId },
+                {
+                    headers: {
+                        Authorization: `Bearer ${await getToken()}`,
+                    },
+                },
+            );
+            if (data.success) {
+                toast.success(data.message);
+                dispatch(fetchConnections(await getToken()));
             } else {
-                toast.error(data.message)
+                toast.error(data.message);
             }
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.message);
         }
-    }
-    // Ham Xu Ly chap nhan 
-     const acceptConnection = async (userId) => {
+    };
+    // Ham Xu Ly chap nhan
+    const acceptConnection = async (userId) => {
         try {
-            const {data} = await api.post('/api/user/accept', {id: userId}, {
-                headers: {
-                    Authorization: `Bearer ${await getToken()}`
-                }
-            })
-            if(data.success) {
-                toast.success(data.message)
-                dispatch(fetchConnections(await getToken()))
+            const { data } = await api.post(
+                "/api/user/accept",
+                { id: userId },
+                {
+                    headers: {
+                        Authorization: `Bearer ${await getToken()}`,
+                    },
+                },
+            );
+            if (data.success) {
+                toast.success(data.message);
+                dispatch(fetchConnections(await getToken()));
             } else {
-                toast.error(data.message)
+                toast.error(data.message);
             }
         } catch (error) {
-            toast.error(error.message)
+            toast.error(error.message);
         }
-    }
+    };
 
     useEffect(() => {
         getToken().then((token) => {
-            dispatch(fetchConnections(token))
-        })
-    }, [])
+            dispatch(fetchConnections(token));
+        });
+    }, []);
 
     return (
-    <div className="min-h-screen bg-[#f2f2f7]">
-        <div className="max-w-6xl mx-auto px-6 py-10">
+        <div className="min-h-screen bg-[#f2f2f7]">
+            <div className="max-w-6xl mx-auto px-6 py-10">
+                {/* ===== HEADER ===== */}
+                <div className="mb-10">
+                    <h1 className="text-4xl font-semibold text-black">
+                        Bạn bè và mọi người
+                    </h1>
+                    <p className="text-gray-500 mt-2">
+                        Quản lý kết nối, theo dõi và tin nhắn của bạn
+                    </p>
+                </div>
 
-            {/* ===== HEADER ===== */}
-            <div className="mb-10">
-                <h1 className="text-4xl font-semibold text-black">
-                    Connections
-                </h1>
-                <p className="text-gray-500 mt-2">
-                    Manage your network and grow your community
-                </p>
-            </div>
-
-            {/* ===== STATS CARDS ===== */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-5 mb-10">
-                {dataArray.map((item, index) => (
-                    <div
-                        key={index}
-                        className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col items-start gap-3 hover:shadow-md transition"
-                    >
-                        <div className="p-3 bg-[#4CD964]/10 rounded-xl">
-                            <item.icon className="w-5 h-5 text-[#4CD964]" />
+                {/* ===== STATS CARDS ===== */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-5 mb-10">
+                    {dataArray.map((item, index) => (
+                        <div
+                            key={index}
+                            className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col items-start gap-3 hover:shadow-md transition"
+                        >
+                            <div className="p-3 bg-[#4CD964]/10 rounded-xl">
+                                <item.icon className="w-5 h-5 text-[#4CD964]" />
+                            </div>
+                            <div>
+                                <p className="text-2xl font-semibold text-black">
+                                    {item.value.length}
+                                </p>
+                                <p className="text-sm text-gray-500">
+                                    {item.label}
+                                </p>
+                            </div>
                         </div>
-                        <div>
-                            <p className="text-2xl font-semibold text-black">
-                                {item.value.length}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                                {item.label}
-                            </p>
-                        </div>
-                    </div>
-                ))}
-            </div>
+                    ))}
+                </div>
 
-            {/* ===== TABS ===== */}
-            <div className="inline-flex flex-wrap bg-white p-1 rounded-xl shadow-sm border border-gray-200 mb-8">
-                {dataArray.map((tab) => (
-                    <button
-                        key={tab.label}
-                        onClick={() => setCurrentTab(tab.label)}
-                        className={`px-4 py-2 text-sm rounded-full transition-all flex items-center gap-2
+                {/* ===== TABS ===== */}
+                <div className="inline-flex flex-wrap bg-white p-1 rounded-xl shadow-sm border border-gray-200 mb-8">
+                    {dataArray.map((tab) => (
+                        <button
+                            key={tab.label}
+                            onClick={() => setCurrentTab(tab.label)}
+                            className={`px-4 py-2 text-sm rounded-full transition-all flex items-center gap-2
                             ${
                                 currentTab === tab.label
                                     ? "bg-[#4CD964] text-white shadow"
                                     : "text-gray-500 hover:text-black"
                             }`}
-                    >
-                        <tab.icon className="w-4 h-4" />
-                        {tab.label}
-                    </button>
-                ))}
-            </div>
-
-            {/* ===== USER LIST ===== */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {dataArray
-                    .find((item) => item.label === currentTab)
-                    .value.map((user) => (
-                        <div
-                            key={user._id}
-                            className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition flex flex-col"
                         >
-                            {/* Avatar + Info */}
-                            <div className="flex items-center gap-4">
-                                <img
-                                    src={user.profile_picture}
-                                    alt=""
-                                    className="w-14 h-14 rounded-full object-cover"
-                                />
-                                <div>
-                                    <p className="font-semibold text-black">
-                                        {user.full_name}
-                                    </p>
-                                    <p className="text-sm text-gray-500">
-                                        @{user.username}
-                                    </p>
+                            <tab.icon className="w-4 h-4" />
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
+
+                {/* ===== USER LIST ===== */}
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {dataArray
+                        .find((item) => item.label === currentTab)
+                        .value.map((user) => (
+                            <div
+                                key={user._id}
+                                className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition flex flex-col"
+                            >
+                                {/* Avatar + Info */}
+                                <div className="flex items-center gap-4">
+                                    <img
+                                        src={user.profile_picture}
+                                        alt=""
+                                        className="w-14 h-14 rounded-full object-cover"
+                                    />
+                                    <div>
+                                        <p className="font-semibold text-black">
+                                            {user.full_name}
+                                        </p>
+                                        <p className="text-sm text-gray-500">
+                                            @{user.username}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <p className="text-sm text-gray-600 mt-4 line-clamp-2">
+                                    {user.bio}
+                                </p>
+
+                                {/* Buttons */}
+                                <div className="mt-6 flex flex-col gap-2">
+                                    <button
+                                        onClick={() =>
+                                            navigate(`/profile/${user._id}`)
+                                        }
+                                        className="w-full py-2 rounded-lg border border-gray-200 text-sm hover:bg-gray-50 transition"
+                                    >
+                                        Xem hồ sơ
+                                    </button>
+
+                                    {currentTab === "Following" && (
+                                        <button
+                                            onClick={() =>
+                                                handleUnfollow(user._id)
+                                            }
+                                            className="w-full py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm transition"
+                                        >
+                                            Huỷ theo dõi
+                                        </button>
+                                    )}
+
+                                    {currentTab === "Pending" && (
+                                        <button
+                                            onClick={() =>
+                                                acceptConnection(user._id)
+                                            }
+                                            className="w-full py-2 rounded-lg bg-[#4CD964] text-white text-sm hover:brightness-95 transition"
+                                        >
+                                            Chấp nhận
+                                        </button>
+                                    )}
+
+                                    {currentTab === "Connections" && (
+                                        <button
+                                            onClick={() =>
+                                                navigate(
+                                                    `/messages/${user._id}`,
+                                                )
+                                            }
+                                            className="w-full py-2 rounded-lg bg-[#4CD964] text-white text-sm flex items-center justify-center gap-2 hover:brightness-95 transition"
+                                        >
+                                            <MessageSquare className="w-4 h-4" />
+                                            Nhắn tin
+                                        </button>
+                                    )}
                                 </div>
                             </div>
-
-                            <p className="text-sm text-gray-600 mt-4 line-clamp-2">
-                                {user.bio}
-                            </p>
-
-                            {/* Buttons */}
-                            <div className="mt-6 flex flex-col gap-2">
-
-                                <button
-                                    onClick={() =>
-                                        navigate(`/profile/${user._id}`)
-                                    }
-                                    className="w-full py-2 rounded-lg border border-gray-200 text-sm hover:bg-gray-50 transition"
-                                >
-                                    View Profile
-                                </button>
-
-                                {currentTab === "Following" && (
-                                    <button
-                                        onClick={() => handleUnfollow(user._id)}
-                                        className="w-full py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm transition"
-                                    >
-                                        Unfollow
-                                    </button>
-                                )}
-
-                                {currentTab === "Pending" && (
-                                    <button
-                                        onClick={() =>
-                                            acceptConnection(user._id)
-                                        }
-                                        className="w-full py-2 rounded-lg bg-[#4CD964] text-white text-sm hover:brightness-95 transition"
-                                    >
-                                        Accept
-                                    </button>
-                                )}
-
-                                {currentTab === "Connections" && (
-                                    <button
-                                        onClick={() =>
-                                            navigate(`/messages/${user._id}`)
-                                        }
-                                        className="w-full py-2 rounded-lg bg-[#4CD964] text-white text-sm flex items-center justify-center gap-2 hover:brightness-95 transition"
-                                    >
-                                        <MessageSquare className="w-4 h-4" />
-                                        Message
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-                    ))}
+                        ))}
+                </div>
             </div>
         </div>
-    </div>
-);
+    );
 };
 
 export default Connections;

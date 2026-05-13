@@ -7,9 +7,8 @@ import { useAuth } from "@clerk/clerk-react";
 import toast from "react-hot-toast";
 
 const ProfileModal = ({ setShowEdit }) => {
-
-    const dispatch = useDispatch()
-    const {getToken} = useAuth()
+    const dispatch = useDispatch();
+    const { getToken } = useAuth();
 
     const user = useSelector((state) => state.user.value);
     const [editForm, setEditForm] = useState({
@@ -24,110 +23,226 @@ const ProfileModal = ({ setShowEdit }) => {
     const handleSaveProfile = async (e) => {
         e.preventDefault();
         try {
-
             const userData = new FormData();
-            const {full_name, username, bio, location, profile_picture, cover_photo} = editForm;
+            const {
+                full_name,
+                username,
+                bio,
+                location,
+                profile_picture,
+                cover_photo,
+            } = editForm;
 
-            userData.append("username", username)
-            userData.append("bio", bio)
-            userData.append("location", location)
-            userData.append("full_name", full_name)
-            profile_picture && userData.append('profile', profile_picture)
-            cover_photo && userData.append('cover', cover_photo)
+            userData.append("username", username);
+            userData.append("bio", bio);
+            userData.append("location", location);
+            userData.append("full_name", full_name);
+            profile_picture && userData.append("profile", profile_picture);
+            cover_photo && userData.append("cover", cover_photo);
 
             const token = await getToken();
-            const result = await dispatch(updateUser({userData: userData, token}))
-            
+            const result = await dispatch(
+                updateUser({ userData: userData, token }),
+            );
+
             if (result.payload) {
-                setShowEdit(false)
+                setShowEdit(false);
             }
         } catch (error) {
-            toast.error(error.message || "Failed to update profile")
+            toast.error(error.message || "Failed to update profile");
         }
     };
 
     return (
-  <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+        <div className="fixed top-0 bottom-0 left-0 right-0 z-110 h-screen overflow-y-scroll bg-black/50">
+            <div className="max-w-2xl sm:py-6 mx-auto">
+                <div className="bg-white rounded-lg shadow p-6">
+                    <h1 className="text-2xl font-bold text-gray-900 mb-6">
+                        Chỉnh sửa hồ sơ
+                    </h1>
 
-    <div className="w-full max-w-2xl bg-white rounded-3xl border border-slate-200 shadow-xl p-8">
+                    <form className="space-y-4" onSubmit={handleSaveProfile}>
+                        {/* Profile Picture */}
+                        <div className="flex flex-col items-center gap-3">
+                            <label
+                                htmlFor="profile_picture"
+                                className="block text-sm text-center font-medium text-gray-700 mb-1"
+                            >
+                                Ảnh đại diện
+                                <input
+                                    hidden
+                                    type="file"
+                                    accept="image/*"
+                                    id="profile_picture"
+                                    className="w-full p-3 border border-gray-200 rounded-lg"
+                                    onChange={(e) =>
+                                        setEditForm({
+                                            ...editForm,
+                                            profile_picture: e.target.files[0],
+                                        })
+                                    }
+                                />
+                                <div className="group/profile relative">
+                                    <img
+                                        src={
+                                            editForm.profile_picture
+                                                ? URL.createObjectURL(
+                                                      editForm.profile_picture,
+                                                  )
+                                                : user.profile_picture
+                                        }
+                                        alt=""
+                                        className="w-24 h-24 rounded-full object-cover mt-2"
+                                    />
 
-      <h1 className="text-2xl font-semibold text-slate-800 mb-8">
-        Edit Profile
-      </h1>
-
-      <form
-        className="space-y-6"
-        onSubmit={(e) =>
-          toast.promise(handleSaveProfile(e), {
-            loading: "Saving...",
-            success: "Profile updated successfully",
-            error: "Failed to update profile",
-          })
-        }
-      >
-
-        {/* Inputs */}
-        <input
-          type="text"
-          value={editForm.full_name}
-          onChange={(e) =>
-            setEditForm({ ...editForm, full_name: e.target.value })
-          }
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-slate-300 transition"
-          placeholder="Full name"
-        />
-
-        <input
-          type="text"
-          value={editForm.username}
-          onChange={(e) =>
-            setEditForm({ ...editForm, username: e.target.value })
-          }
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-slate-300 transition"
-          placeholder="Username"
-        />
-
-        <textarea
-          rows={3}
-          value={editForm.bio}
-          onChange={(e) =>
-            setEditForm({ ...editForm, bio: e.target.value })
-          }
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-slate-300 transition"
-          placeholder="Bio"
-        />
-
-        <input
-          type="text"
-          value={editForm.location}
-          onChange={(e) =>
-            setEditForm({ ...editForm, location: e.target.value })
-          }
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-slate-300 transition"
-          placeholder="Location"
-        />
-
-        {/* BUTTONS */}
-        <div className="flex justify-end gap-4 pt-6">
-          <button
-            type="button"
-            onClick={() => setShowEdit(false)}
-            className="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 transition"
-          >
-            Cancel
-          </button>
-
-          <button
-            type="submit"
-            className="px-6 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition"
-          >
-            Save Changes
-          </button>
+                                    <div
+                                        className="absolute hidden group-hover/profile:flex 
+                                        top-0 left-0 right-0 bottom-0 bg-black/20 
+                                    rounded-full items-center justify-center"
+                                    >
+                                        <Pencil className="w-5 h-5 text-white" />
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        {/* Cover Photo */}
+                        <div className="flex flex-col items-center gap-3">
+                            <label
+                                htmlFor="cover_photo"
+                                className="block text-sm font-medium text-gray-700"
+                            >
+                                Hình nền
+                                <input
+                                    hidden
+                                    type="file"
+                                    accept="image/*"
+                                    id="cover_photo"
+                                    className="w-full p-3 border border-gray-200 rounded-lg"
+                                    onChange={(e) =>
+                                        setEditForm({
+                                            ...editForm,
+                                            cover_photo: e.target.files[0],
+                                        })
+                                    }
+                                />
+                                <div className="group/cover relative">
+                                    <img
+                                        src={
+                                            editForm.cover_photo
+                                                ? URL.createObjectURL(
+                                                      editForm.cover_photo,
+                                                  )
+                                                : user.cover_photo
+                                        }
+                                        alt=""
+                                        className="w-80 h-40 rounded-lg bg-gradient-to-r
+                                         from-indigo-200 via-purple-200 to-pink-200
+                                        object-cover mt-2"
+                                    />
+                                    <div
+                                        className="absolute hidden group-hover/cover:flex top-0 left-0 right-0 bottom-0 
+                                    bg-black/20 rounded-lg items-center justify-center"
+                                    >
+                                        <Pencil className="w-5 h-5 text-white" />
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        {/* name */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Tên đầy đủ
+                            </label>
+                            <input
+                                type="text"
+                                className="w-full p-3 border border-gray-200 rounded-lg"
+                                placeholder="Please enter your full name"
+                                onChange={(e) =>
+                                    setEditForm({
+                                        ...editForm,
+                                        full_name: e.target.value,
+                                    })
+                                }
+                                value={editForm.full_name}
+                            />
+                        </div>
+                        {/* Username */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Tên người dùng
+                            </label>
+                            <input
+                                type="text"
+                                className="w-full p-3 border border-gray-200 rounded-lg"
+                                placeholder="Please enter a username"
+                                onChange={(e) =>
+                                    setEditForm({
+                                        ...editForm,
+                                        username: e.target.value,
+                                    })
+                                }
+                                value={editForm.username}
+                            />
+                        </div>
+                        {/* Bio */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Thông tin cá nhân
+                            </label>
+                            <textarea
+                                rows={3}
+                                className="w-full p-3 border border-gray-200 rounded-lg"
+                                placeholder="Please enter a short bio"
+                                onChange={(e) =>
+                                    setEditForm({
+                                        ...editForm,
+                                        bio: e.target.value,
+                                    })
+                                }
+                                value={editForm.bio}
+                            />
+                        </div>
+                        {/* Location */}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Vị trí
+                            </label>
+                            <textarea
+                                type="text"
+                                className="w-full p-3 border border-gray-200 rounded-lg"
+                                placeholder="Please enter your location"
+                                onChange={(e) =>
+                                    setEditForm({
+                                        ...editForm,
+                                        location: e.target.value,
+                                    })
+                                }
+                                value={editForm.location}
+                            />
+                        </div>
+                        {/* Button */}
+                        <div className="flex justify-end space-x-3 pt-6">
+                            <button
+                                onClick={() => setShowEdit(false)}
+                                type="button"
+                                className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50
+                            transition-colors"
+                            >
+                                Huỷ bỏ
+                            </button>
+                            <button
+                                type="submit"
+                                className="px-4 py-2 bg-gradient-to-r from-green-500 to-cyan-400 text-white
+                            rounded-lg hover:from-cyan-600 hover:to-green-700 transition cursor-pointer"
+                            >
+                                Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
-      </form>
-    </div>
-  </div>
-);
+    );
 };
 
 export default ProfileModal;
