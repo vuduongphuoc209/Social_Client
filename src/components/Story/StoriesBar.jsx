@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 // import { dummyStoriesData } from "../../assets/assets";
 import { Plus } from "lucide-react";
 import moment from "moment/min/moment-with-locales.js";
@@ -17,7 +17,8 @@ const StoriesBar = () => {
     const [stories, setStories] = useState([]);
     const [showModal, setShowModal] = useState(false);
     const [viewStory, setViewStory] = useState(null);
-    const fetchStories = async () => {
+    const [currentStoryIndex, setCurrentStoryIndex] = useState(-1);
+    const fetchStories = useCallback(async () => {
         try {
             const token = await getToken();
             const { data } = await api.get("/api/story/get", {
@@ -31,10 +32,12 @@ const StoriesBar = () => {
         } catch (error) {
             toast.error(error.message);
         }
-    };
+    }, [getToken]);
+
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         fetchStories();
-    }, []);
+    }, [fetchStories]);
     return (
         <div className="w-full lg:max-w-2xl overflow-x-auto no-scrollbar px-4">
             <div className="flex gap-4 pb-6">
@@ -66,7 +69,10 @@ const StoriesBar = () => {
                 {stories.map((story, index) => (
                     <div
                         key={index}
-                        onClick={() => setViewStory(story)}
+                        onClick={() => {
+                            setViewStory(story);
+                            setCurrentStoryIndex(index);
+                        }}
                         className="relative min-w-[110px] aspect-[3/4] 
                    rounded-2xl overflow-hidden 
                    cursor-pointer shadow-sm 
@@ -139,6 +145,9 @@ const StoriesBar = () => {
                 <StoryViewer
                     viewStory={viewStory}
                     setViewStory={setViewStory}
+                    stories={stories}
+                    currentIndex={currentStoryIndex}
+                    setCurrentIndex={setCurrentStoryIndex}
                 />
             )}
         </div>

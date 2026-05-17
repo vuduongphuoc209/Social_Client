@@ -54,6 +54,7 @@ const Profile = () => {
         } else {
             fetchUser(currentUser._id);
         }
+        //  // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [profileId, currentUser]);
 
     return user ? (
@@ -105,9 +106,15 @@ const Profile = () => {
                     {/* POSTS */}
                     {activeTab === "Bài viết" && (
                         <div className="mt-8 flex flex-col items-center gap-6">
-                            {posts.map((post) => (
-                                <PostCard key={post._id} post={post} />
-                            ))}
+                            {posts
+                                .toSorted(
+                                    (a, b) =>
+                                        new Date(b.createdAt) -
+                                        new Date(a.createdAt),
+                                )
+                                .map((post) => (
+                                    <PostCard key={post._id} post={post} />
+                                ))}
                         </div>
                     )}
 
@@ -143,9 +150,7 @@ const Profile = () => {
                     )}
                     {activeTab === "Đã thích" && (
                         <div className="mt-8">
-                            <p className="text-lg font-medium text-slate-900">
-                                Bài viết đã thích
-                            </p>
+                            <p className="text-lg font-medium text-slate-900"></p>
                         </div>
                     )}
                 </div>

@@ -226,7 +226,7 @@ const ChatBox = () => {
                             onClick={() => setShowBgColorModal(true)}
                             className="w-10 h-10 flex items-center justify-center rounded-xl
                             bg-slate-100 text-slate-600
-                            hover:bg-cyan-100 hover:text-blue-600
+                            hover:bg-pink-100 hover:text-pink-600
                             transition-all duration-200 active:scale-95"
                         >
                             <HighlightOutlined className="text-[18px]" />
