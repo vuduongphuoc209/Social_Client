@@ -1,5 +1,9 @@
 import { ArrowLeft, ArrowRight, BadgeCheck, X } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { DeleteOutlined } from "@ant-design/icons";
+import { useAuth } from "@clerk/clerk-react";
+import api from "../../api/axios";
+import toast from "react-hot-toast";
 
 const StoryViewer = ({
     viewStory,
@@ -7,10 +11,15 @@ const StoryViewer = ({
     stories = [],
     currentIndex,
     setCurrentIndex,
+    onDelete,
 }) => {
     const overlayRef = useRef(null);
     const [progress, setProgress] = useState(0);
     const [touchStartX, setTouchStartX] = useState(null);
+    const { getToken, userId } = useAuth();
+
+    const isOwner =
+        viewStory?.user?._id === userId || viewStory?.user?.id === userId;
 
     useEffect(() => {
         let timer = null;
@@ -88,6 +97,46 @@ const StoryViewer = ({
         setViewStory(null);
         setCurrentIndex(-1);
     }, [setCurrentIndex, setViewStory]);
+
+    const handleDelete = useCallback(async () => {
+        if (!viewStory?._id) {
+            toast.error("Không tìm thấy story để xóa");
+            return;
+        }
+
+        try {
+            const token = await getToken();
+            const { data } = await api.delete(`/api/story/${viewStory._id}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (data.success) {
+                toast.success("Story đã được xóa");
+                if (onDelete) {
+                    onDelete(viewStory._id);
+                } else {
+                    setViewStory(null);
+                    setCurrentIndex(-1);
+                }
+            } else {
+                toast.error(data.message || "Xóa story thất bại");
+            }
+        } catch (error) {
+            const status = error?.response?.status;
+            const message =
+                error?.response?.data?.message ||
+                error.message ||
+                "Lỗi xóa story";
+            if (status === 404) {
+                toast.error("Story không tồn tại hoặc đã bị xóa");
+                if (onDelete) onDelete(viewStory._id);
+                setViewStory(null);
+                setCurrentIndex(-1);
+                return;
+            }
+            toast.error(message);
+        }
+    }, [viewStory, getToken, onDelete, setCurrentIndex, setViewStory]);
 
     const handleArrowKey = useCallback(
         (event) => {
@@ -211,6 +260,17 @@ const StoryViewer = ({
                         <ArrowRight className="w-5 h-5 text-white" />
                     </div>
                 </>
+            )}
+
+            {isOwner && (
+                <button
+                    onClick={handleDelete}
+                    className="absolute top-4 right-16 p-2 rounded-full bg-red-600/80 backdrop-blur-md hover:bg-red-600 transition z-50"
+                    type="button"
+                    aria-label="Delete story"
+                >
+                    <DeleteOutlined className="w-5 h-5 text-white" />
+                </button>
             )}
 
             <button

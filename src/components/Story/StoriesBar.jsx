@@ -18,6 +18,15 @@ const StoriesBar = () => {
     const [showModal, setShowModal] = useState(false);
     const [viewStory, setViewStory] = useState(null);
     const [currentStoryIndex, setCurrentStoryIndex] = useState(-1);
+
+    const handleDeleteStory = useCallback((storyId) => {
+        setStories((prevStories) =>
+            prevStories.filter((story) => story._id !== storyId),
+        );
+        setViewStory(null);
+        setCurrentStoryIndex(-1);
+    }, []);
+
     const fetchStories = useCallback(async () => {
         try {
             const token = await getToken();
@@ -148,6 +157,7 @@ const StoriesBar = () => {
                     stories={stories}
                     currentIndex={currentStoryIndex}
                     setCurrentIndex={setCurrentStoryIndex}
+                    onDelete={handleDeleteStory}
                 />
             )}
         </div>
