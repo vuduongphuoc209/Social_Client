@@ -202,7 +202,12 @@ const ChatBox = () => {
                             hover:bg-green-100 hover:text-green-600
                             transition-all duration-200 active:scale-95"
                         >
-                            <PhoneOutlined className="text-[18px]" />
+                            <PhoneOutlined
+                                onClick={() =>
+                                    toast.error("Tính năng đang phát triển")
+                                }
+                                className="text-[18px]"
+                            />
                         </button>
                         <button
                             className="w-10 h-10 flex items-center justify-center rounded-xl
@@ -210,7 +215,12 @@ const ChatBox = () => {
                             hover:bg-blue-100 hover:text-blue-600
                             transition-all duration-200 active:scale-95"
                         >
-                            <VideoCameraOutlined className="text-[18px]" />
+                            <VideoCameraOutlined
+                                onClick={() =>
+                                    toast.error("Tính năng đang phát triển")
+                                }
+                                className="text-[18px]"
+                            />
                         </button>
                         <div className="w-px h-6 bg-slate-200 mx-1" />
                         <button

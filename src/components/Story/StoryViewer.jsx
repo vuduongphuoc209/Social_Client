@@ -244,13 +244,13 @@ const StoryViewer = ({
                     <button
                         type="button"
                         onClick={goPrev}
-                        className="absolute inset-y-0 left-0 w-20 z-20"
+                        className="absolute inset-y-0 left-0 w-20 z-20 cursor-pointer"
                         aria-label="Previous story"
                     />
                     <button
                         type="button"
                         onClick={goNext}
-                        className="absolute inset-y-0 right-0 w-20 z-20"
+                        className="absolute inset-y-0 right-0 w-20 z-20 cursor-pointer"
                         aria-label="Next story"
                     />
                     <div className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-black/30 p-2 backdrop-blur-md z-20 pointer-events-none">
@@ -265,7 +265,15 @@ const StoryViewer = ({
             {isOwner && (
                 <button
                     onClick={handleDelete}
-                    className="absolute top-4 right-16 p-2 rounded-full bg-red-600/80 backdrop-blur-md hover:bg-red-600 transition z-50"
+                    className="absolute top-4 right-18 p-2 w-10 h-10
+                    rounded-2xl
+                    bg-white/10
+                    backdrop-blur-xl
+                    border border-white/20
+                    text-white
+                    shadow-lg shadow-black/20
+                    hover:bg-red-500
+                    cursor-pointer"
                     type="button"
                     aria-label="Delete story"
                 >
@@ -275,7 +283,7 @@ const StoryViewer = ({
 
             <button
                 onClick={handleClose}
-                className="absolute top-4 right-4 p-2 rounded-full bg-black/40 backdrop-blur-md hover:bg-black/60 transition z-50"
+                className="absolute top-4 right-4 p-2 rounded-full bg-black/40 backdrop-blur-md hover:bg-black/60 transition z-50 cursor-pointer"
                 type="button"
             >
                 <X className="w-6 h-6 text-white" />
