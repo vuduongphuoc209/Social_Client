@@ -9,7 +9,11 @@ import {
     Pencil,
     Share2,
 } from "lucide-react";
-import { DeleteOutlined } from "@ant-design/icons";
+import {
+    DeleteOutlined,
+    LockOutlined,
+    UnlockOutlined,
+} from "@ant-design/icons";
 import moment from "moment/min/moment-with-locales.js";
 
 moment.locale("vi");
@@ -22,8 +26,8 @@ import toast from "react-hot-toast";
 import { useAuth } from "@clerk/clerk-react";
 
 const PostCard = ({ post }) => {
-    const [postState, setPostState] = useState(post);
-    const [likes, setLikes] = useState(post.likes_count);
+    const [postState, setPostState] = useState(post || {});
+    const [likes, setLikes] = useState(post?.likes_count || []);
     const currentUser = useSelector((state) => state.user.value);
 
     const { getToken } = useAuth();
@@ -35,9 +39,11 @@ const PostCard = ({ post }) => {
     const [newPreviews, setNewPreviews] = useState([]);
 
     useEffect(() => {
+        if (!post) return;
+
         setPostState(post);
-        setEditContent(post.content || "");
-        setKeepImageUrls(post.image_urls || []);
+        setEditContent(post?.content || "");
+        setKeepImageUrls(post?.image_urls || []);
     }, [post]);
 
     useEffect(() => {
@@ -181,6 +187,24 @@ const PostCard = ({ post }) => {
                 {/* Actions */}
                 {postState.user?._id === currentUser._id && (
                     <div className="absolute top-0 right-0 flex items-center gap-1">
+                        <button className="p-2 rounded-full hover:bg-blue-100 text-blue-500 cursor-pointer">
+                            <LockOutlined
+                                onClick={() =>
+                                    toast.error(
+                                        "chức năng khoá bài viết chưa phát triển",
+                                    )
+                                }
+                            />
+                        </button>
+                        <button className="p-2 rounded-full hover:bg-blue-100 text-blue-500 cursor-pointer">
+                            <UnlockOutlined
+                                onClick={() =>
+                                    toast.error(
+                                        "chức năng mở khoá bài viết chưa phát triển",
+                                    )
+                                }
+                            />
+                        </button>
                         {!isEditing ? (
                             <button
                                 onClick={startEdit}
