@@ -8,6 +8,7 @@ import {
   addMessage,
   fetchMessages,
   resetMessages,
+  removeMessage,
 } from "../features/messages/messagesSlice";
 import toast from "react-hot-toast";
 import {
@@ -42,6 +43,18 @@ const ChatBox = () => {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const fileInputRef = useRef(null);
+  const messagesRef = useRef(messages);
+  const processedMessagesRef = useRef(new Set());
+
+  // Update messages ref when messages change
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
+  // Clear processed messages when conversation changes
+  useEffect(() => {
+    processedMessagesRef.current.clear();
+  }, [userId]);
 
   const connections = useSelector((state) => state.connections.connections);
 
@@ -86,26 +99,7 @@ const ChatBox = () => {
       // Set sending flag
       setIsSending(true);
 
-      // Create message object for immediate display
-      const tempMessage = {
-        _id: Date.now().toString(), // temporary ID
-        from_user_id: {
-          _id: user.id,
-          full_name: user.full_name,
-          profile_picture: user.profile_picture,
-        },
-        to_user_id: userId,
-        text: messageText,
-        image: messageImage,
-        createdAt: new Date().toISOString(),
-      };
-
-      console.log("Adding temp message:", tempMessage);
-
-      // Add message immediately for instant feedback
-      dispatch(addMessage(tempMessage));
-
-      // Send to server
+      // Send to server - message will appear via SSE
       const formData = new FormData();
       formData.append("to_user_id", userId);
       formData.append("text", messageText);
@@ -151,6 +145,100 @@ const ChatBox = () => {
       behavior: "smooth",
     });
   }, [messages]);
+
+  // SSE connection for real-time color updates and messages
+  useEffect(() => {
+    const currentUser = JSON.parse(localStorage.getItem("user"));
+    if (!currentUser) return;
+
+    const eventSource = new EventSource(
+      `${import.meta.env.VITE_BASEURL}/api/message/${currentUser._id}`,
+    );
+
+    eventSource.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+
+      // Handle color updates
+      if (data.type === "conversation_color_update") {
+        // Update color when other user changes it
+        if (data.from_user_id === userId) {
+          setMessageColor(data.backgroundColor);
+        }
+        // Show notification for the recipient (current user)
+        if (data.to_user_id === currentUser._id && data.notification) {
+          const systemMessage = {
+            _id: `system_${Date.now()}`,
+            from_user_id: {
+              _id: "system",
+              full_name: "System",
+            },
+            to_user_id: userId,
+            text: data.notification,
+            createdAt: new Date().toISOString(),
+            isSystem: true,
+          };
+          dispatch(addMessage(systemMessage));
+        }
+      }
+
+      // Handle background updates
+      if (data.type === "conversation_background_update") {
+        // Update background when other user changes it
+        if (data.from_user_id === userId) {
+          setBackgroundColor(data.backgroundColor);
+        }
+        // Show notification for the recipient (current user)
+        if (data.to_user_id === currentUser._id && data.notification) {
+          const systemMessage = {
+            _id: `system_${Date.now()}`,
+            from_user_id: {
+              _id: "system",
+              full_name: "System",
+            },
+            to_user_id: userId,
+            text: data.notification,
+            createdAt: new Date().toISOString(),
+            isSystem: true,
+          };
+          dispatch(addMessage(systemMessage));
+        }
+      }
+
+      // Handle new messages
+      if (!data.type && data._id) {
+        // Skip if already processed this message
+        if (processedMessagesRef.current.has(data._id)) {
+          return;
+        }
+        processedMessagesRef.current.add(data._id);
+
+        const fromUserId =
+          typeof data.from_user_id === "object"
+            ? data.from_user_id._id
+            : data.from_user_id;
+
+        // Only add if message belongs to current conversation
+        if (fromUserId === userId || data.to_user_id === userId) {
+          const messageExists = messagesRef.current.some(
+            (msg) => msg._id === data._id,
+          );
+
+          if (!messageExists) {
+            dispatch(addMessage(data));
+          }
+        }
+      }
+    };
+
+    eventSource.onerror = (error) => {
+      console.error("SSE error:", error);
+      eventSource.close();
+    };
+
+    return () => {
+      eventSource.close();
+    };
+  }, [userId, dispatch]);
 
   // Save messageColor to localStorage per user
   useEffect(() => {
@@ -233,6 +321,17 @@ const ChatBox = () => {
             {messages
               .toSorted((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
               .map((message, index) => {
+                // Handle system messages
+                if (message.isSystem) {
+                  return (
+                    <div key={index} className="flex justify-center">
+                      <div className="bg-gray-200 text-gray-600 text-xs px-3 py-1 rounded-full">
+                        {message.text}
+                      </div>
+                    </div>
+                  );
+                }
+
                 const isMe = message.to_user_id !== user._id;
 
                 return (
@@ -329,6 +428,8 @@ const ChatBox = () => {
           onClose={() => setShowColorModal(false)}
           messageColor={messageColor}
           setMessageColor={setMessageColor}
+          currentUserId={user?.id}
+          otherUserId={userId}
         />
 
         {/* ===== BACKGROUND COLOR PICKER MODAL ===== */}
@@ -337,6 +438,8 @@ const ChatBox = () => {
           onClose={() => setShowBgColorModal(false)}
           backgroundColor={backgroundColor}
           setBackgroundColor={setBackgroundColor}
+          currentUserId={user?.id}
+          otherUserId={userId}
         />
       </div>
     )

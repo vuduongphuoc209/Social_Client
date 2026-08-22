@@ -72,6 +72,14 @@ const App = () => {
             return;
           }
 
+          // Skip color/background update events (handled in ChatBox)
+          if (
+            data.type === "conversation_color_update" ||
+            data.type === "conversation_background_update"
+          ) {
+            return;
+          }
+
           const message = data;
 
           // Only process if message is not from current user
