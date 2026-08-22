@@ -48,8 +48,8 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
                 left-0
                 h-[calc(100%-56px)] sm:h-full
                 w-60
-                bg-gradient-to-b from-white to-gray-50/50
-                border-r border-gray-200/60
+                bg-white
+                border-r border-gray-200
                 flex flex-col
                 transform transition-transform duration-300 ease-in-out
                 z-50
@@ -64,7 +64,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
           <img
             src={assets.logo}
             alt="logo"
-            className="w-28 cursor-pointer hover:opacity-80 transition-opacity duration-200"
+            className="w-28 cursor-pointer hover-fade"
             onClick={() => navigate("/")}
           />
         </div>
@@ -78,7 +78,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
         <Link
           to="/create-post"
           onClick={() => setSidebarOpen(false)}
-          className="flex items-center justify-center gap-2.5 py-3 mt-4 mx-4 rounded-xl bg-gradient-to-r from-green-600 via-emerald-500 to-lime-500 text-white font-medium shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+          className="flex items-center justify-center gap-2.5 py-3 mt-4 mx-2 rounded-xl bg-[#4CD964] text-white font-semibold shadow-md hover:bg-gray-200 hover:text-black transition-all duration-200"
         >
           <CirclePlus className="w-5 h-5" />
           Tạo bài viết
@@ -103,7 +103,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
       </div>
 
       {/* User Profile Section */}
-      <div className="p-4 border-t border-gray-200 bg-white/60 backdrop-blur-sm">
+      <div className="p-4 border-t border-gray-200 bg-gray-50">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <div className="relative">
@@ -111,19 +111,19 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
                 <img
                   src={user.profile_picture}
                   alt="Profile"
-                  className="w-10 h-10 rounded-full object-cover border-2 border-green-500"
+                  className="w-10 h-10 rounded-full object-cover border-2 border-[#4CD964]"
                 />
               ) : (
-                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-[#4CD964] flex items-center justify-center">
                   <User className="w-5 h-5 text-white" />
                 </div>
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="text-sm font-semibold text-gray-900 truncate">
+              <h1 className="text-sm font-semibold text-black truncate">
                 {user?.full_name}
               </h1>
-              <p className="text-xs text-gray-500 truncate">
+              <p className="text-xs text-gray-600 truncate">
                 @{user?.username}
               </p>
             </div>

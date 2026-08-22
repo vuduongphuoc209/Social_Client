@@ -47,12 +47,12 @@ const Profile = () => {
   }, [profileId, currentUser]);
 
   return user ? (
-    <div className=" bg-slate-100/60 py-10 ">
+    <div className="bg-gray-50 py-10">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* PROFILE CARD */}
-        <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
           {/* Cover */}
-          <div className="h-48 md:h-60 bg-slate-200 relative">
+          <div className="h-48 md:h-60 bg-gray-200 relative">
             {user.cover_photo && (
               <img
                 src={user.cover_photo}
@@ -71,8 +71,8 @@ const Profile = () => {
         </div>
 
         {/* TABS */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6">
-          <div className="flex justify-center gap-10 border-b border-slate-200">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6">
+          <div className="flex justify-center gap-10 border-b border-gray-200">
             {["Bài viết", "Hình ảnh", "Đã thích"].map((tab) => (
               <button
                 key={tab}
@@ -80,13 +80,13 @@ const Profile = () => {
                 className={`relative pb-3 text-sm font-medium transition
               ${
                 activeTab === tab
-                  ? "text-slate-900"
-                  : "text-slate-500 hover:text-slate-700"
+                  ? "text-[#4CD964]"
+                  : "text-gray-500 hover:text-gray-700"
               }`}
               >
                 {tab.charAt(0).toUpperCase() + tab.slice(1)}
                 {activeTab === tab && (
-                  <span className="absolute left-0 bottom-0 w-full h-[2px] bg-slate-900 rounded-full"></span>
+                  <span className="absolute left-0 bottom-0 w-full h-0.5 bg-[#4CD964] rounded-full"></span>
                 )}
               </button>
             ))}

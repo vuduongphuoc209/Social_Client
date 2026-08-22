@@ -33,7 +33,7 @@ const ChatBox = () => {
   const [showColorModal, setShowColorModal] = useState(false);
   const [messageColor, setMessageColor] = useState(() => {
     const saved = localStorage.getItem(`messageColor_${userId}`);
-    return saved || "#20b93a";
+    return saved || "#4CD964";
   });
   const [showBgColorModal, setShowBgColorModal] = useState(false);
   const [backgroundColor, setBackgroundColor] = useState(() => {
@@ -296,18 +296,18 @@ const ChatBox = () => {
             <div className="w-px h-6 bg-slate-200 mx-1" />
             <button
               onClick={() => setShowColorModal(true)}
-              className="w-10 h-10 flex items-center justify-center rounded-xl
-                            bg-slate-100 text-slate-600
-                            hover:bg-purple-100 hover:text-purple-600
+              className="w-10 h-10 flex items-center justify-center rounded-lg
+                            bg-gray-100 text-gray-600
+                            hover:bg-[#4CD964]/10 hover:text-[#4CD964]
                             transition-all duration-200 active:scale-95"
             >
               <BgColorsOutlined className="text-[18px]" />
             </button>
             <button
               onClick={() => setShowBgColorModal(true)}
-              className="w-10 h-10 flex items-center justify-center rounded-xl
-                            bg-slate-100 text-slate-600
-                            hover:bg-pink-100 hover:text-pink-600
+              className="w-10 h-10 flex items-center justify-center rounded-lg
+                            bg-gray-100 text-gray-600
+                            hover:bg-[#4CD964]/10 hover:text-[#4CD964]
                             transition-all duration-200 active:scale-95"
             >
               <HighlightOutlined className="text-[18px]" />
@@ -325,7 +325,7 @@ const ChatBox = () => {
                 if (message.isSystem) {
                   return (
                     <div key={index} className="flex justify-center">
-                      <div className="bg-gray-200 text-gray-600 text-xs px-3 py-1 rounded-full">
+                      <div className="bg-gray-100 text-gray-500 text-xs px-3 py-1.5 rounded-full">
                         {message.text}
                       </div>
                     </div>
@@ -341,11 +341,11 @@ const ChatBox = () => {
                   >
                     <div
                       className={`
-                                            px-4 py-2 text-[15px] max-w-xs md:max-w-md
-                                            break-words
+                                            px-4 py-2.5 text-sm max-w-xs md:max-w-md
+                                            wrap-break-word
                                             ${
                                               isMe
-                                                ? "bg-[#b9b9b9] text-black rounded-2xl rounded-bl-md"
+                                                ? "bg-gray-100 text-gray-900 rounded-2xl rounded-bl-md"
                                                 : `text-white rounded-2xl rounded-br-md`
                                             }
                                         `}
@@ -360,7 +360,7 @@ const ChatBox = () => {
                       {message.message_type === "image" && (
                         <img
                           src={message.media_url}
-                          className="w-full rounded-xl mb-2"
+                          className="w-full rounded-lg mb-2"
                           alt=""
                         />
                       )}

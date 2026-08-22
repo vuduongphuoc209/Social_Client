@@ -78,9 +78,9 @@ const CreatePost = () => {
 
           {/* Textarea */}
           <textarea
-            className="w-full resize-none text-[15px] outline-none placeholder-slate-400
-                   bg-slate-50 rounded-xl p-4 focus:ring-2 focus:ring-[#4CD964]/40
-                   transition min-h-[120px]"
+            className="w-full resize-none text-sm outline-none placeholder-gray-400
+                   bg-gray-50 rounded-lg p-4 focus:ring-2 focus:ring-[#4CD964]/40
+                   transition min-h-30"
             placeholder="Bạn đang nghĩ gì?"
             onChange={(e) => setContent(e.target.value)}
             value={content}

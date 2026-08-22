@@ -126,7 +126,7 @@ const ProfileModal = ({ setShowEdit }) => {
                         : user.cover_photo || null
                     }
                     alt=""
-                    className="w-80 h-40 rounded-lg bg-gradient-to-r
+                    className="w-80 h-40 rounded-lg bg-gradient-to-right
                                          from-indigo-200 via-purple-200 to-pink-200
                                         object-cover mt-2"
                   />
@@ -223,8 +223,8 @@ const ProfileModal = ({ setShowEdit }) => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-gradient-to-r from-green-500 to-cyan-400 text-white
-                            rounded-lg hover:from-cyan-600 hover:to-green-700 transition cursor-pointer"
+                className="px-4 py-2 bg-[#4CD964] text-white
+                            rounded-lg hover:bg-[#3AB850] transition cursor-pointer"
               >
                 Lưu thay đổi
               </button>
