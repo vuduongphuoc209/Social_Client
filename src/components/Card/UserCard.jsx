@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { dummyUserData } from "../../assets/assets";
+// import { dummyUserData } from "../../assets/assets";
 import { MapPin, MessageCircle, Plus, UserPlus } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";

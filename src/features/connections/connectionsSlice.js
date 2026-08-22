@@ -11,8 +11,13 @@ const initialState = {
 export const fetchConnections = createAsyncThunk(
   "connections/fetchConnections",
   async () => {
-    const { data } = await api.post("/api/user/connections");
-    return data.success ? data : null;
+    try {
+      const { data } = await api.post("/api/user/connections");
+      return data.success ? data : null;
+    } catch (error) {
+      console.error("Error fetching connections:", error);
+      return null;
+    }
   },
 );
 

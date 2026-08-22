@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { assets, dummyPostsData } from "../assets/assets";
+import { assets } from "../assets/assets";
 import Loading from "../components/Loading";
 import StoriesBar from "../components/Story/StoriesBar";
 import PostCard from "../components/Card/PostCard";
@@ -15,14 +15,14 @@ const Feed = () => {
     try {
       setLoading(true);
       const { data } = await api.get("/api/post/feed");
-      if (data.success) {
+      if (data && data.success) {
         setFeeds(data.posts);
       } else {
-        toast.error(data.message);
+        toast.error(data?.message || "Failed to fetch feeds");
       }
     } catch (error) {
-      console.log(error);
-      toast.error(error.message);
+      console.error("Error fetching feeds:", error);
+      toast.error(error.message || "Failed to fetch feeds");
     }
     setLoading(false);
   };

@@ -27,13 +27,14 @@ const StoriesBar = () => {
   const fetchStories = useCallback(async () => {
     try {
       const { data } = await api.get("/api/story/get");
-      if (data.success) {
-        setStories(data.stories);
+      if (data && data.success) {
+        setStories(data.stories || []);
       } else {
-        toast.error(data.message);
+        toast.error(data?.message || "Failed to fetch stories");
       }
     } catch (error) {
-      toast.error(error.message);
+      console.error("Error fetching stories:", error);
+      toast.error(error.message || "Failed to fetch stories");
     }
   }, []);
 

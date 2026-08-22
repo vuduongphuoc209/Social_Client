@@ -9,8 +9,13 @@ const initialState = {
 };
 
 export const fetchUser = createAsyncThunk("user/fetchUser", async () => {
-  const { data } = await api.get("/api/user/data");
-  return data.success ? data.data : null;
+  try {
+    const { data } = await api.get("/api/user/data");
+    return data.success ? data.data : null;
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    return null;
+  }
 });
 export const updateUser = createAsyncThunk(
   "user/updateUser",

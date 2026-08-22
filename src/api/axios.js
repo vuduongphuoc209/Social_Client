@@ -39,7 +39,7 @@ api.interceptors.response.use(
           { withCredentials: true },
         );
 
-        if (response.data.success) {
+        if (response.data?.success) {
           const newAccessToken = response.data.accessToken;
           localStorage.setItem("accessToken", newAccessToken);
 
@@ -48,6 +48,7 @@ api.interceptors.response.use(
           return api(originalRequest);
         }
       } catch (refreshError) {
+        console.error("Token refresh failed:", refreshError);
         // Refresh failed - logout user
         localStorage.removeItem("accessToken");
         localStorage.removeItem("user");
