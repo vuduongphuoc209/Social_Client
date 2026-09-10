@@ -1,4 +1,4 @@
-import logo from "./logo.svg";
+import logo from "./vibe-logo.svg";
 import sample_cover from "./sample_cover.jpg";
 import bgImage from "./bgImage.png";
 import { Home, MessageCircle, Search, UserIcon, Users } from "lucide-react";

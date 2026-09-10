@@ -61,12 +61,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
       {/* Logo Section */}
       <div className="p-6 pb-2">
         <div className="hidden sm:block">
-          <img
-            src={assets.logo}
-            alt="logo"
-            className="w-28 cursor-pointer hover-fade"
-            onClick={() => navigate("/")}
-          />
+          <img src={assets.logo} alt="logo" className="w-28 cursor-pointer hover-fade" onClick={() => navigate("/")} />
         </div>
       </div>
 
@@ -78,10 +73,12 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
         <Link
           to="/create-post"
           onClick={() => setSidebarOpen(false)}
-          className="flex items-center justify-center gap-2.5 py-3 mt-4 mx-2 rounded-xl bg-[#4CD964] text-white font-semibold shadow-md hover:bg-gray-200 hover:text-black transition-all duration-200"
+          className="group flex items-center justify-center gap-2.5 py-3 mt-4 mx-2 rounded-2xl bg-linear-to-r from-[#34C759] to-[#30D158] text-black font-medium shadow-lg shadow-[#34C759]/30 hover:shadow-xl hover:shadow-[#34C759]/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 ease-out"
         >
-          <CirclePlus className="w-5 h-5" />
-          Tạo bài viết
+          <CirclePlus className="w-5 h-5 text-black group-hover:text-white transition-colors duration-300" />
+          <p className="text-sm font-medium tracking-wide text-black group-hover:text-white transition-colors duration-300">
+            Tạo bài viết
+          </p>
         </Link>
 
         {/* Additional Options */}
@@ -120,12 +117,8 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="text-sm font-semibold text-black truncate">
-                {user?.full_name}
-              </h1>
-              <p className="text-xs text-gray-600 truncate">
-                @{user?.username}
-              </p>
+              <h1 className="text-sm font-semibold text-black truncate">{user?.full_name}</h1>
+              <p className="text-xs text-gray-600 truncate">@{user?.username}</p>
             </div>
           </div>
           <button
