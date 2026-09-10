@@ -59,9 +59,7 @@ const App = () => {
 
   useEffect(() => {
     if (user) {
-      const eventSource = new EventSource(
-        import.meta.env.VITE_BASEURL + "/api/message/" + user._id,
-      );
+      const eventSource = new EventSource(import.meta.env.VITE_BASEURL + "/api/message/" + user._id);
 
       eventSource.onmessage = (event) => {
         try {
@@ -73,10 +71,7 @@ const App = () => {
           }
 
           // Skip color/background update events (handled in ChatBox)
-          if (
-            data.type === "conversation_color_update" ||
-            data.type === "conversation_background_update"
-          ) {
+          if (data.type === "conversation_color_update" || data.type === "conversation_background_update") {
             return;
           }
 
@@ -84,12 +79,10 @@ const App = () => {
 
           // Only process if message is not from current user
           if (message.from_user_id && message.from_user_id._id !== user._id) {
-            if (
-              pathnameRef.current ===
-              "/messages/" + message.from_user_id._id
-            ) {
+            if (pathnameRef.current === "/messages/" + message.from_user_id._id) {
               dispatch(addMessage(message));
-            } else {
+            } else if (!data.type) {
+              // Only show notification for regular messages (not connection/follow events)
               toast.custom((t) => <Notification t={t} message={message} />, {
                 position: "bottom-right",
               });
@@ -114,10 +107,7 @@ const App = () => {
     <div>
       <Toaster></Toaster>
       <Routes>
-        <Route
-          path="/"
-          element={!isLoaded ? <Loading /> : !user ? <Auth /> : <Layout />}
-        >
+        <Route path="/" element={!isLoaded ? <Loading /> : !user ? <Auth /> : <Layout />}>
           <Route index element={<Feed />} />
           <Route path="messages" element={<Messages />} />
           <Route path="messages/:userId" element={<ChatBox />} />

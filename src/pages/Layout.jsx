@@ -6,6 +6,8 @@ import Loading from "../components/Loading";
 import { useSelector, useDispatch } from "react-redux";
 import { assets } from "../assets/assets";
 import { fetchUnreadCount, updateUnreadCount } from "../features/messages/messagesSlice";
+import { fetchConnections } from "../features/connections/connectionsSlice";
+import toast from "react-hot-toast";
 
 const Layout = () => {
   const { value: user, status } = useSelector((state) => state.user);
@@ -17,8 +19,9 @@ const Layout = () => {
   useEffect(() => {
     if (!user) return;
 
-    // Initial fetch of unread count
+    // Initial fetch of unread count and connections
     dispatch(fetchUnreadCount());
+    dispatch(fetchConnections());
 
     // Set up SSE connection for real-time unread count updates
     const eventSource = new EventSource(`${import.meta.env.VITE_BASEURL}/api/message/${user._id}`);
@@ -40,6 +43,47 @@ const Layout = () => {
         if (data.to_user_id === user._id) {
           dispatch(updateUnreadCount({ userId: fromUserId, count: 1 }));
         }
+      }
+
+      // Handle follow notifications
+      if (data.type === "follow" && data.to_user_id === user._id) {
+        toast.success(data.notification, {
+          icon: "👤",
+          duration: 4000,
+        });
+        dispatch(fetchConnections());
+      }
+
+      // Handle connection request notifications
+      if (data.type === "connection_request" && data.to_user_id === user._id) {
+        toast.success(data.notification, {
+          icon: "🤝",
+          duration: 4000,
+        });
+        dispatch(fetchConnections());
+      }
+
+      // Handle connection request notifications when we are the sender (request cancelled or status changed)
+      if (data.type === "connection_rejected" && data.to_user_id === user._id) {
+        dispatch(fetchConnections());
+      }
+
+      // Handle connection accepted notifications
+      if (data.type === "connection_accepted" && data.to_user_id === user._id) {
+        toast.success(data.notification, {
+          icon: "✅",
+          duration: 4000,
+        });
+        dispatch(fetchConnections());
+      }
+
+      // Handle connection rejected notifications
+      if (data.type === "connection_rejected" && data.to_user_id === user._id) {
+        toast.error(data.notification, {
+          icon: "❌",
+          duration: 4000,
+        });
+        dispatch(fetchConnections());
       }
     };
 

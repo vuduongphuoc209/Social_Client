@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 
 const MenuItems = ({ setSidebarOpen }) => {
   const { unreadCount } = useSelector((state) => state.messages);
+  const { pendingConnectionsCount } = useSelector((state) => state.connections);
 
   // Calculate total unread messages
   const totalUnread = Object.values(unreadCount).reduce((sum, count) => sum + count, 0);
@@ -34,6 +35,12 @@ const MenuItems = ({ setSidebarOpen }) => {
             {to === "/messages" && totalUnread > 0 && (
               <span className="absolute -top-1 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-4 h-4 flex items-center justify-center border-2 border-white">
                 {totalUnread > 9 ? "9+" : totalUnread}
+              </span>
+            )}
+            {/* Pending connections badge for Friends */}
+            {to === "/connections" && pendingConnectionsCount > 0 && (
+              <span className="absolute -top-1 -right-2 bg-orange-500 text-white text-xs font-bold rounded-full w-4 h-4 flex items-center justify-center border-2 border-white">
+                {pendingConnectionsCount > 9 ? "9+" : pendingConnectionsCount}
               </span>
             )}
           </div>

@@ -1,11 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  Users,
-  UserPlus,
-  UserCheck,
-  UserRoundPen,
-  MessageSquare,
-} from "lucide-react";
+import { Users, UserPlus, UserCheck, UserRoundPen, MessageSquare } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchConnections } from "../features/connections/connectionsSlice";
@@ -18,9 +12,9 @@ const Connections = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const { connections, pendingConnections, followers, following } = useSelector(
-    (state) => state.connections,
-  );
+  const { connections, pendingConnections, followers, following } = useSelector((state) => state.connections);
+
+  console.log("Connections state:", { connections, pendingConnections, followers, following });
 
   const dataArray = [
     { label: "Người theo dõi", value: followers, icon: Users },
@@ -46,7 +40,9 @@ const Connections = () => {
   // Ham Xu Ly chap nhan ket ban
   const acceptConnection = async (userId) => {
     try {
+      console.log("Accepting connection for user:", userId);
       const response = await api.post("/api/user/accept", { id: userId });
+      console.log("Accept response:", response.data);
       if (response.data.success) {
         toast.success(response.data.message);
         dispatch(fetchConnections());
@@ -54,6 +50,7 @@ const Connections = () => {
         toast.error(response.data.message);
       }
     } catch (error) {
+      console.error("Accept error:", error);
       toast.error(error.message);
     }
   };
@@ -61,7 +58,9 @@ const Connections = () => {
   // Ham Xu Ly tu choi ket ban
   const rejectConnection = async (userId) => {
     try {
+      console.log("Rejecting connection for user:", userId);
       const response = await api.post("/api/user/reject", { id: userId });
+      console.log("Reject response:", response.data);
       if (response.data.success) {
         toast.success(response.data.message);
         dispatch(fetchConnections());
@@ -69,6 +68,7 @@ const Connections = () => {
         toast.error(response.data.message);
       }
     } catch (error) {
+      console.error("Reject error:", error);
       toast.error(error.message);
     }
   };
@@ -146,12 +146,8 @@ const Connections = () => {
       <div className="max-w-6xl mx-auto px-6 py-10">
         {/* ===== HEADER ===== */}
         <div className="mb-10">
-          <h1 className="text-4xl font-semibold text-black">
-            Bạn bè và mọi người
-          </h1>
-          <p className="text-gray-500 mt-2">
-            Quản lý kết nối, theo dõi và tin nhắn của bạn
-          </p>
+          <h1 className="text-4xl font-semibold text-black">Bạn bè và mọi người</h1>
+          <p className="text-gray-500 mt-2">Quản lý kết nối, theo dõi và tin nhắn của bạn</p>
         </div>
 
         {/* ===== STATS CARDS ===== */}
@@ -165,9 +161,7 @@ const Connections = () => {
                 <item.icon className="w-5 h-5 text-[#4CD964]" />
               </div>
               <div>
-                <p className="text-2xl font-semibold text-black">
-                  {item.value.length}
-                </p>
+                <p className="text-2xl font-semibold text-black">{item.value.length}</p>
                 <p className="text-sm text-gray-500">{item.label}</p>
               </div>
             </div>
@@ -197,27 +191,21 @@ const Connections = () => {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {dataArray
             .find((item) => item.label === currentTab)
-            .value.map((user) => (
+            ?.value.map((user) => (
               <div
                 key={user._id}
                 className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition flex flex-col"
               >
                 {/* Avatar + Info */}
                 <div className="flex items-center gap-4">
-                  <img
-                    src={user.profile_picture}
-                    alt=""
-                    className="w-14 h-14 rounded-full object-cover"
-                  />
+                  <img src={user.profile_picture} alt="" className="w-14 h-14 rounded-full object-cover" />
                   <div>
                     <p className="font-semibold text-black">{user.full_name}</p>
                     <p className="text-sm text-gray-500">@{user.username}</p>
                   </div>
                 </div>
 
-                <p className="text-sm text-gray-600 mt-4 line-clamp-2">
-                  {user.bio}
-                </p>
+                <p className="text-sm text-gray-600 mt-4 line-clamp-2">{user.bio}</p>
 
                 {/* Buttons */}
                 <div className="mt-6 flex flex-col gap-2">
@@ -249,13 +237,21 @@ const Connections = () => {
                   {currentTab === "Đang chờ" && (
                     <div className="flex gap-2">
                       <button
-                        onClick={() => acceptConnection(user._id)}
+                        onClick={() => {
+                          console.log("User ID:", user._id);
+                          console.log("User object:", user);
+                          acceptConnection(user._id);
+                        }}
                         className="flex-1 py-2 rounded-lg bg-[#4CD964] text-white text-sm hover:brightness-95 transition"
                       >
                         Chấp nhận
                       </button>
                       <button
-                        onClick={() => rejectConnection(user._id)}
+                        onClick={() => {
+                          console.log("User ID:", user._id);
+                          console.log("User object:", user);
+                          rejectConnection(user._id);
+                        }}
                         className="flex-1 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-sm transition"
                       >
                         Từ chối
