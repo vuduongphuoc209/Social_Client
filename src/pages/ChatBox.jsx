@@ -2,27 +2,25 @@ import React, { useEffect, useRef, useState } from "react";
 // import { dummyMessagesData, dummyUserData } from "../assets/assets";
 import { ImageIcon, SendHorizonal } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import {
   addMessage,
   fetchMessages,
   resetMessages,
   removeMessage,
+  clearUnreadCount,
+  fetchUnreadCount,
 } from "../features/messages/messagesSlice";
 import toast from "react-hot-toast";
-import {
-  PhoneOutlined,
-  VideoCameraOutlined,
-  BgColorsOutlined,
-  HighlightOutlined,
-} from "@ant-design/icons";
+import { PhoneOutlined, VideoCameraOutlined, BgColorsOutlined, HighlightOutlined } from "@ant-design/icons";
 import MessageColorModal from "../components/MessageColorModal";
 import BackgroundColorModal from "../components/BackgroundColorModal";
 
 const ChatBox = () => {
   const messages = useSelector((state) => state.messages.messages);
   const { userId } = useParams();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
 
   const [text, setText] = useState("");
@@ -123,6 +121,8 @@ const ChatBox = () => {
 
   useEffect(() => {
     fetchUserMessages();
+    // Clear unread count for this user when opening the conversation
+    dispatch(clearUnreadCount(userId));
     // Load colors for this user from localStorage
     const savedMessageColor = localStorage.getItem(`messageColor_${userId}`);
     const savedBgColor = localStorage.getItem(`backgroundColor_${userId}`);
@@ -151,9 +151,7 @@ const ChatBox = () => {
     const currentUser = JSON.parse(localStorage.getItem("user"));
     if (!currentUser) return;
 
-    const eventSource = new EventSource(
-      `${import.meta.env.VITE_BASEURL}/api/message/${currentUser._id}`,
-    );
+    const eventSource = new EventSource(`${import.meta.env.VITE_BASEURL}/api/message/${currentUser._id}`);
 
     eventSource.onmessage = (event) => {
       const data = JSON.parse(event.data);
@@ -212,16 +210,11 @@ const ChatBox = () => {
         }
         processedMessagesRef.current.add(data._id);
 
-        const fromUserId =
-          typeof data.from_user_id === "object"
-            ? data.from_user_id._id
-            : data.from_user_id;
+        const fromUserId = typeof data.from_user_id === "object" ? data.from_user_id._id : data.from_user_id;
 
         // Only add if message belongs to current conversation
         if (fromUserId === userId || data.to_user_id === userId) {
-          const messageExists = messagesRef.current.some(
-            (msg) => msg._id === data._id,
-          );
+          const messageExists = messagesRef.current.some((msg) => msg._id === data._id);
 
           if (!messageExists) {
             dispatch(addMessage(data));
@@ -252,23 +245,19 @@ const ChatBox = () => {
 
   return (
     user && (
-      <div
-        className="flex flex-col h-screen"
-        style={{ backgroundColor: backgroundColor }}
-      >
+      <div className="flex flex-col h-screen" style={{ backgroundColor: backgroundColor }}>
         {/* ===== HEADER (iOS style) ===== */}
         <div className="flex items-center gap-3 px-4 py-3 bg-white border-b border-gray-200 sticky top-0 z-10">
-          <img
-            src={user.profile_picture}
-            alt=""
-            className="w-9 h-9 rounded-full object-cover"
-          />
-          <div>
-            <p className="font-semibold text-[17px] text-black">
-              {user.full_name}
-            </p>
+          <button onClick={() => navigate(`/profile/${userId}`)} className="cursor-pointer hover:opacity-80 transition">
+            <img src={user.profile_picture} alt="" className="w-9 h-9 rounded-full object-cover" />
+          </button>
+          <button
+            onClick={() => navigate(`/profile/${userId}`)}
+            className="cursor-pointer hover:opacity-80 transition text-left"
+          >
+            <p className="font-semibold text-[17px] text-black">{user.full_name}</p>
             <p className="text-xs text-gray-400 -mt-0.5">@{user.username}</p>
-          </div>
+          </button>
           {/* Action Buttons */}
           <div className="ml-auto flex items-center gap-2 ">
             <button
@@ -277,10 +266,7 @@ const ChatBox = () => {
                             hover:bg-green-100 hover:text-green-600
                             transition-all duration-200 active:scale-95"
             >
-              <PhoneOutlined
-                onClick={() => toast.error("Tính năng đang phát triển")}
-                className="text-[18px]"
-              />
+              <PhoneOutlined onClick={() => toast.error("Tính năng đang phát triển")} className="text-[18px]" />
             </button>
             <button
               className="w-10 h-10 flex items-center justify-center rounded-xl
@@ -288,10 +274,7 @@ const ChatBox = () => {
                             hover:bg-blue-100 hover:text-blue-600
                             transition-all duration-200 active:scale-95"
             >
-              <VideoCameraOutlined
-                onClick={() => toast.error("Tính năng đang phát triển")}
-                className="text-[18px]"
-              />
+              <VideoCameraOutlined onClick={() => toast.error("Tính năng đang phát triển")} className="text-[18px]" />
             </button>
             <div className="w-px h-6 bg-slate-200 mx-1" />
             <button
@@ -325,9 +308,7 @@ const ChatBox = () => {
                 if (message.isSystem) {
                   return (
                     <div key={index} className="flex justify-center">
-                      <div className="bg-gray-100 text-gray-500 text-xs px-3 py-1.5 rounded-full">
-                        {message.text}
-                      </div>
+                      <div className="bg-gray-100 text-gray-500 text-xs px-3 py-1.5 rounded-full">{message.text}</div>
                     </div>
                   );
                 }
@@ -335,10 +316,7 @@ const ChatBox = () => {
                 const isMe = message.to_user_id !== user._id;
 
                 return (
-                  <div
-                    key={index}
-                    className={`flex ${isMe ? "justify-start" : "justify-end"}`}
-                  >
+                  <div key={index} className={`flex ${isMe ? "justify-start" : "justify-end"}`}>
                     <div
                       className={`
                                             px-4 py-2.5 text-sm max-w-xs md:max-w-md
@@ -358,16 +336,10 @@ const ChatBox = () => {
                       }
                     >
                       {message.message_type === "image" && (
-                        <img
-                          src={message.media_url}
-                          className="w-full rounded-lg mb-2"
-                          alt=""
-                        />
+                        <img src={message.media_url} className="w-full rounded-lg mb-2" alt="" />
                       )}
 
-                      {message.text && (
-                        <p className="leading-relaxed">{message.text}</p>
-                      )}
+                      {message.text && <p className="leading-relaxed">{message.text}</p>}
                     </div>
                   </div>
                 );
@@ -394,11 +366,7 @@ const ChatBox = () => {
 
             <label htmlFor="image" className="cursor-pointer">
               {image ? (
-                <img
-                  src={URL.createObjectURL(image)}
-                  alt=""
-                  className="h-8 rounded-lg"
-                />
+                <img src={URL.createObjectURL(image)} alt="" className="h-8 rounded-lg" />
               ) : (
                 <ImageIcon className="w-6 h-6 text-gray-400" />
               )}
@@ -414,7 +382,7 @@ const ChatBox = () => {
 
             <button
               onClick={sendMessage}
-              className="bg-[#000000] active:scale-95 transition text-white p-2 rounded-full disabled:opacity-40"
+              className="bg-[#4CD964] active:scale-95 transition text-white p-2 rounded-full disabled:opacity-40"
               disabled={isSending}
             >
               <SendHorizonal size={18} />
