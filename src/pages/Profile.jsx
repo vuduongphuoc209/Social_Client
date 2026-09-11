@@ -37,6 +37,10 @@ const Profile = () => {
     }
   };
 
+  const handlePostDelete = (postId) => {
+    setPosts((prevPosts) => prevPosts.filter((post) => post._id !== postId));
+  };
+
   useEffect(() => {
     if (profileId) {
       fetchUser(profileId);
@@ -53,21 +57,10 @@ const Profile = () => {
         <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
           {/* Cover */}
           <div className="h-48 md:h-60 bg-gray-200 relative">
-            {user.cover_photo && (
-              <img
-                src={user.cover_photo}
-                alt=""
-                className="w-full h-full object-cover"
-              />
-            )}
+            {user.cover_photo && <img src={user.cover_photo} alt="" className="w-full h-full object-cover" />}
           </div>
 
-          <UserProfileInfo
-            user={user}
-            posts={posts}
-            profileId={profileId}
-            setShowEdit={setShowEdit}
-          />
+          <UserProfileInfo user={user} posts={posts} profileId={profileId} setShowEdit={setShowEdit} />
         </div>
 
         {/* TABS */}
@@ -78,11 +71,7 @@ const Profile = () => {
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`relative pb-3 text-sm font-medium transition
-              ${
-                activeTab === tab
-                  ? "text-[#4CD964]"
-                  : "text-gray-500 hover:text-gray-700"
-              }`}
+              ${activeTab === tab ? "text-[#4CD964]" : "text-gray-500 hover:text-gray-700"}`}
               >
                 {tab.charAt(0).toUpperCase() + tab.slice(1)}
                 {activeTab === tab && (
@@ -96,11 +85,9 @@ const Profile = () => {
           {activeTab === "Bài viết" && (
             <div className="mt-8 flex flex-col items-center gap-6">
               {posts
-                .toSorted(
-                  (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
-                )
+                .toSorted((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
                 .map((post) => (
-                  <PostCard key={post._id} post={post} />
+                  <PostCard key={post._id} post={{ ...post, onDelete: handlePostDelete }} />
                 ))}
             </div>
           )}
@@ -112,21 +99,10 @@ const Profile = () => {
                 .filter((post) => post.image_urls.length > 0)
                 .map((post) =>
                   post.image_urls.map((image, index) => (
-                    <Link
-                      target="_blank"
-                      to={image}
-                      key={index}
-                      className="group relative"
-                    >
-                      <img
-                        src={image}
-                        className="w-full aspect-video object-cover rounded-xl"
-                        alt=""
-                      />
+                    <Link target="_blank" to={image} key={index} className="group relative">
+                      <img src={image} className="w-full aspect-video object-cover rounded-xl" alt="" />
                       <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition rounded-xl flex items-end p-2">
-                        <p className="text-xs text-white">
-                          {moment(post.createdAt).locale("vi").fromNow()}
-                        </p>
+                        <p className="text-xs text-white">{moment(post.createdAt).locale("vi").fromNow()}</p>
                       </div>
                     </Link>
                   )),

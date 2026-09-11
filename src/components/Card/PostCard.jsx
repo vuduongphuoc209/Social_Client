@@ -1,19 +1,6 @@
 import React, { useEffect, useState } from "react";
-import {
-  BadgeCheck,
-  BadgeCheckIcon,
-  Delete,
-  Heart,
-  LucideDelete,
-  MessageCircle,
-  Pencil,
-  Share2,
-} from "lucide-react";
-import {
-  DeleteOutlined,
-  LockOutlined,
-  UnlockOutlined,
-} from "@ant-design/icons";
+import { BadgeCheck, BadgeCheckIcon, Delete, Heart, LucideDelete, MessageCircle, Pencil, Share2 } from "lucide-react";
+import { DeleteOutlined, LockOutlined, UnlockOutlined } from "@ant-design/icons";
 import moment from "moment/min/moment-with-locales.js";
 
 moment.locale("vi");
@@ -34,6 +21,8 @@ const PostCard = ({ post }) => {
   const [keepImageUrls, setKeepImageUrls] = useState(post.image_urls || []);
   const [newFiles, setNewFiles] = useState([]);
   const [newPreviews, setNewPreviews] = useState([]);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isLocked, setIsLocked] = useState(post?.is_locked || false);
 
   useEffect(() => {
     if (!post) return;
@@ -41,6 +30,7 @@ const PostCard = ({ post }) => {
     setPostState(post);
     setEditContent(post?.content || "");
     setKeepImageUrls(post?.image_urls || []);
+    setIsLocked(post?.is_locked || false);
   }, [post]);
 
   useEffect(() => {
@@ -137,19 +127,53 @@ const PostCard = ({ post }) => {
     }
   };
 
-  const postWithHashtags = (postState.content || "").replace(
-    /(#\w+)/g,
-    '<span class="text-cyan-600">$1</span>',
-  );
+  const handleDelete = async () => {
+    try {
+      const { data } = await api.post("/api/post/delete", {
+        postId: postState._id,
+      });
+
+      if (data.success) {
+        toast.success(data.message || "Xóa bài viết thành công");
+        setShowDeleteModal(false);
+        // Notify parent component to remove post from list
+        if (typeof post.onDelete === "function") {
+          post.onDelete(postState._id);
+        }
+      } else {
+        toast.error(data.message || "Không thể xóa bài viết");
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  const handleLockUnlock = async () => {
+    try {
+      const { data } = await api.post("/api/post/lock-unlock", {
+        postId: postState._id,
+      });
+
+      if (data.success) {
+        toast.success(data.message);
+        setIsLocked(data.is_locked);
+        setPostState({ ...postState, is_locked: data.is_locked });
+      } else {
+        toast.error(data.message || "Không thể thay đổi trạng thái bài viết");
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  const postWithHashtags = (postState.content || "").replace(/(#\w+)/g, '<span class="text-cyan-600">$1</span>');
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 w-full max-w-2xl hover:bg-slate-50/40 transition">
       {/* USER */}
       <div className="relative">
         <div
-          onClick={() =>
-            postState.user && navigate("/profile/" + postState.user._id)
-          }
+          onClick={() => postState.user && navigate("/profile/" + postState.user._id)}
           className="flex items-center gap-3 cursor-pointer"
         >
           <img
@@ -161,48 +185,31 @@ const PostCard = ({ post }) => {
             <div className="font-medium">{postState.user?.full_name}</div>
 
             <div className="text-sm text-slate-500">
-              @{postState.user?.username} ·{" "}
-              {moment(postState.createdAt).locale("vi").fromNow()}
+              @{postState.user?.username} · {moment(postState.createdAt).locale("vi").fromNow()}
             </div>
           </div>
         </div>
         {/* Actions */}
         {postState.user?._id === currentUser._id && (
           <div className="absolute top-0 right-0 flex items-center gap-1">
-            <button className="p-2 rounded-full hover:bg-blue-100 text-blue-500 cursor-pointer">
-              <LockOutlined
-                onClick={() =>
-                  toast.error("chức năng khoá bài viết chưa phát triển")
-                }
-              />
-            </button>
-            <button className="p-2 rounded-full hover:bg-blue-100 text-blue-500 cursor-pointer">
-              <UnlockOutlined
-                onClick={() =>
-                  toast.error("chức năng mở khoá bài viết chưa phát triển")
-                }
-              />
+            <button
+              onClick={handleLockUnlock}
+              className="p-2 rounded-full hover:bg-emerald-100 text-green-300 cursor-pointer"
+            >
+              {isLocked ? <LockOutlined /> : <UnlockOutlined />}
             </button>
             {!isEditing ? (
-              <button
-                onClick={startEdit}
-                className="p-2 rounded-full hover:bg-slate-100 cursor-pointer"
-              >
+              <button onClick={startEdit} className="p-2 rounded-full hover:bg-slate-100 cursor-pointer">
                 <Pencil size={17} />
               </button>
             ) : (
-              <button
-                onClick={cancelEdit}
-                className="p-2 rounded-full hover:bg-slate-100 cursor-pointer"
-              >
+              <button onClick={cancelEdit} className="p-2 rounded-full hover:bg-slate-100 cursor-pointer">
                 <span className="text-sm">Huỷ</span>
               </button>
             )}
 
             <button className="p-2 rounded-full hover:bg-red-100 text-red-500 cursor-pointer">
-              <DeleteOutlined
-                onClick={() => toast.error("chức năng chưa phát triển")}
-              />
+              <DeleteOutlined onClick={() => setShowDeleteModal(true)} />
             </button>
           </div>
         )}
@@ -222,11 +229,7 @@ const PostCard = ({ post }) => {
           <div className="grid grid-cols-2 gap-3">
             {keepImageUrls.map((img, idx) => (
               <div key={idx} className="relative">
-                <img
-                  src={img}
-                  className="w-full rounded-xl object-cover h-48"
-                  alt=""
-                />
+                <img src={img} className="w-full rounded-xl object-cover h-48" alt="" />
                 <button
                   onClick={() => removeExistingImage(idx)}
                   className="absolute top-2 right-2 bg-white rounded-full p-1"
@@ -238,15 +241,8 @@ const PostCard = ({ post }) => {
 
             {newPreviews.map((p, idx) => (
               <div key={`new-${idx}`} className="relative">
-                <img
-                  src={p}
-                  className="w-full rounded-xl object-cover h-48"
-                  alt="preview"
-                />
-                <button
-                  onClick={() => removeNewFile(idx)}
-                  className="absolute top-2 right-2 bg-white rounded-full p-1"
-                >
+                <img src={p} className="w-full rounded-xl object-cover h-48" alt="preview" />
+                <button onClick={() => removeNewFile(idx)} className="absolute top-2 right-2 bg-white rounded-full p-1">
                   <LucideDelete size={16} />
                 </button>
               </div>
@@ -271,9 +267,7 @@ const PostCard = ({ post }) => {
             </label>
 
             <span className="text-sm text-slate-500">
-              {newFiles.length > 0
-                ? `${newFiles.length} ảnh đã chọn`
-                : "Chưa chọn ảnh"}
+              {newFiles.length > 0 ? `${newFiles.length} ảnh đã chọn` : "Chưa chọn ảnh"}
             </span>
 
             <input
@@ -320,9 +314,7 @@ const PostCard = ({ post }) => {
                 src={img}
                 key={index}
                 className={`w-full rounded-xl object-cover ${
-                  postState.image_urls.length === 1
-                    ? "col-span-2 h-auto"
-                    : "h-48"
+                  postState.image_urls.length === 1 ? "col-span-2 h-auto" : "h-48"
                 }`}
                 alt=""
               />
@@ -335,11 +327,7 @@ const PostCard = ({ post }) => {
       <div className="flex items-center gap-6 text-slate-500 text-sm pt-3 border-t border-slate-200">
         <div className="flex items-center gap-1">
           <Heart
-            className={`w-4 h-4 cursor-pointer ${
-              likes.includes(currentUser._id)
-                ? "text-rose-500 fill-rose-500"
-                : ""
-            }`}
+            className={`w-4 h-4 cursor-pointer ${likes.includes(currentUser._id) ? "text-rose-500 fill-rose-500" : ""}`}
             onClick={handleLike}
           />
           <span>{likes.length}</span>
@@ -355,6 +343,32 @@ const PostCard = ({ post }) => {
           <span>7</span>
         </div>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 max-w-sm w-full mx-4">
+            <h3 className="text-lg font-semibold mb-2">Xác nhận xóa bài viết</h3>
+            <p className="text-slate-600 mb-6">
+              Bạn có chắc chắn muốn xóa bài viết này? Hành động này không thể hoàn tác.
+            </p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                className="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 transition cursor-pointer"
+              >
+                Huỷ
+              </button>
+              <button
+                onClick={handleDelete}
+                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition cursor-pointer"
+              >
+                Xác nhận
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

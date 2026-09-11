@@ -26,6 +26,10 @@ const Feed = () => {
     }
     setLoading(false);
   };
+
+  const handlePostDelete = (postId) => {
+    setFeeds((prevFeeds) => prevFeeds.filter((post) => post._id !== postId));
+  };
   useEffect(() => {
     fetchFeeds();
   }, []);
@@ -41,7 +45,7 @@ const Feed = () => {
         {/* POSTS */}
         <div className="space-y-6">
           {feeds.map((post) => (
-            <PostCard key={post._id} post={post} />
+            <PostCard key={post._id} post={{ ...post, onDelete: handlePostDelete }} />
           ))}
         </div>
       </div>
@@ -52,24 +56,15 @@ const Feed = () => {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-700">Tài trợ</h3>
-            <span className="text-[10px] bg-[#4CD964]/10 text-[#4CD964] px-2 py-1 rounded-full">
-              Ad
-            </span>
+            <span className="text-[10px] bg-[#4CD964]/10 text-[#4CD964] px-2 py-1 rounded-full">Ad</span>
           </div>
 
-          <img
-            src={assets.sponsored_img}
-            className="w-full h-40 object-cover rounded-xl"
-            alt=""
-          />
+          <img src={assets.sponsored_img} className="w-full h-40 object-cover rounded-xl" alt="" />
 
           <div className="space-y-1">
-            <p className="text-sm font-medium text-slate-800">
-              Email marketing
-            </p>
+            <p className="text-sm font-medium text-slate-800">Email marketing</p>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Supercharge your marketing with a powerful, easy-to-use platform
-              built for results.
+              Supercharge your marketing with a powerful, easy-to-use platform built for results.
             </p>
           </div>
 
