@@ -3,7 +3,7 @@ import { menuItemsData } from "../assets/assets";
 import { NavLink } from "react-router-dom";
 import { useSelector } from "react-redux";
 
-const MenuItems = ({ setSidebarOpen }) => {
+const MenuItems = () => {
   const { unreadCount } = useSelector((state) => state.messages);
   const { pendingConnectionsCount } = useSelector((state) => state.connections);
 
@@ -17,7 +17,6 @@ const MenuItems = ({ setSidebarOpen }) => {
           key={to}
           to={to}
           end={to === "/"}
-          onClick={() => setSidebarOpen(false)}
           className={({ isActive }) =>
             `group relative flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
               isActive

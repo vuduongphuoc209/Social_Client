@@ -8,7 +8,7 @@ import SettingsDropdown from "./SettingsDropdown";
 import api from "../api/axios";
 import toast from "react-hot-toast";
 
-function Sidebar({ sidebarOpen, setSidebarOpen }) {
+function Sidebar() {
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.value);
 
@@ -43,36 +43,29 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
   return (
     <div
       className={`
-                fixed sm:static
-                top-14 sm:top-0
-                left-0
-                h-[calc(100%-56px)] sm:h-full
+                hidden sm:flex
+                flex-col
+                h-full
                 w-60
                 bg-white
                 border-r border-gray-200
-                flex flex-col
-                transform transition-transform duration-300 ease-in-out
-                z-50
-                shadow-xl sm:shadow-md
-                ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
-                sm:translate-x-0
+                shadow-md
             `}
     >
       {/* Logo Section */}
       <div className="p-6 pb-2">
         <div className="hidden sm:block">
-          <img src={assets.logo} alt="logo" className="w-28 cursor-pointer hover-fade" onClick={() => navigate("/")} />
+          <img src={assets.logo} alt="logo" className="w-100 cursor-pointer hover-fade" onClick={() => navigate("/")} />
         </div>
       </div>
 
-      {/* Navigation Menu */}
+      {/* Navigation Menu - Desktop Only */}
       <div className="flex-1 px-4 py-2">
-        <MenuItems setSidebarOpen={setSidebarOpen} />
+        <MenuItems />
 
         {/* Create Post Button */}
         <Link
           to="/create-post"
-          onClick={() => setSidebarOpen(false)}
           className="group flex items-center justify-center gap-2.5 py-3 mt-4 mx-2 rounded-2xl bg-linear-to-r from-[#34C759] to-[#30D158] text-black font-medium shadow-lg shadow-[#34C759]/30 hover:shadow-xl hover:shadow-[#34C759]/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 ease-out"
         >
           <CirclePlus className="w-5 h-5 text-black group-hover:text-white transition-colors duration-300" />
@@ -81,7 +74,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen }) {
           </p>
         </Link>
 
-        {/* Additional Options */}
+        {/* Additional Options - Desktop Only */}
         <div className="mt-6 space-y-1 px-4">
           <SettingsDropdown
             isDarkMode={isDarkMode}

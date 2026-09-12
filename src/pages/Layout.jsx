@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Sidebar from "../components/Sidebar";
+import BottomNavigation from "../components/BottomNavigation";
+import MobileSettingsModal from "../components/MobileSettingsModal";
 import { Outlet } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import Loading from "../components/Loading";
@@ -11,7 +13,7 @@ import toast from "react-hot-toast";
 
 const Layout = () => {
   const { value: user, status } = useSelector((state) => state.user);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const dispatch = useDispatch();
   const processedMessagesRef = useRef(new Set());
 
@@ -117,33 +119,31 @@ const Layout = () => {
       >
         <img src={assets.logo} alt="logo" className="w-20 opacity-90" />
 
-        <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2 rounded-full hover:bg-slate-100 transition">
-          {sidebarOpen ? <X className="w-6 h-6 text-slate-700" /> : <Menu className="w-6 h-6 text-slate-700" />}
+        <button onClick={() => setSettingsModalOpen(true)} className="p-2 rounded-full hover:bg-slate-100 transition">
+          <Menu className="w-6 h-6 text-slate-700" />
         </button>
       </div>
 
-      {/* ===== OVERLAY ===== */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-sm 
-                   z-40 sm:hidden transition-opacity"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* ===== SIDEBAR ===== */}
-      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+      {/* ===== SIDEBAR (Desktop Only) ===== */}
+      <Sidebar />
 
       {/* ===== MAIN CONTENT ===== */}
       <div
         className="flex-1 overflow-y-auto 
                  pt-16 sm:pt-0 
+                 pb-16 sm:pb-0
                  bg-[#f6f7f8]"
       >
         <div className="min-h-full ">
           <Outlet />
         </div>
       </div>
+
+      {/* ===== BOTTOM NAVIGATION (Mobile Only) ===== */}
+      <BottomNavigation />
+
+      {/* ===== MOBILE SETTINGS MODAL ===== */}
+      <MobileSettingsModal isOpen={settingsModalOpen} onClose={() => setSettingsModalOpen(false)} />
     </div>
   );
 };
