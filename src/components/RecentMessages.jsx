@@ -17,16 +17,11 @@ const RecentMessages = () => {
       const { data } = await api.get("/api/user/recent-messages");
       if (data.success) {
         // Filter out messages from current user, only keep messages from others
-        const messagesFromOthers = data.messages.filter(
-          (message) => message.from_user_id._id !== user._id,
-        );
+        const messagesFromOthers = data.messages.filter((message) => message.from_user_id._id !== user._id);
 
         const groupedMessages = messagesFromOthers.reduce((acc, message) => {
           const senderId = message.from_user_id._id;
-          if (
-            !acc[senderId] ||
-            new Date(message.createdAt) > new Date(acc[senderId].createdAt)
-          ) {
+          if (!acc[senderId] || new Date(message.createdAt) > new Date(acc[senderId].createdAt)) {
             acc[senderId] = message;
           }
           return acc;
@@ -57,18 +52,12 @@ const RecentMessages = () => {
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-semibold text-slate-800">Tin nhắn gần đây</h3>
 
-        <span className="text-[10px] bg-[#4CD964]/10 text-[#4CD964] px-2 py-1 rounded-full">
-          O
-        </span>
+        <span className="text-[10px] bg-[#4CD964]/10 text-[#4CD964] px-2 py-1 rounded-full">24h</span>
       </div>
 
       {/* Messages */}
       <div className="flex flex-col max-h-72 overflow-y-auto no-scrollbar">
-        {messages.length === 0 && (
-          <p className="text-slate-400 text-xs text-center py-6">
-            No recent messages
-          </p>
-        )}
+        {messages.length === 0 && <p className="text-slate-400 text-xs text-center py-6">No recent messages</p>}
 
         {messages.map((message) => (
           <Link
@@ -79,11 +68,7 @@ const RecentMessages = () => {
           >
             {/* Avatar */}
             <div className="relative">
-              <img
-                src={message.from_user_id.profile_picture}
-                alt=""
-                className="w-10 h-10 rounded-full object-cover"
-              />
+              <img src={message.from_user_id.profile_picture} alt="" className="w-10 h-10 rounded-full object-cover" />
 
               {!message.seen && (
                 <span
@@ -97,18 +82,12 @@ const RecentMessages = () => {
             {/* Content */}
             <div className="flex-1 min-w-0">
               <div className="flex justify-between items-center">
-                <p className="font-medium text-slate-800 truncate">
-                  {message.from_user_id.full_name}
-                </p>
+                <p className="font-medium text-slate-800 truncate">{message.from_user_id.full_name}</p>
 
-                <p className="text-[11px] text-slate-400">
-                  {moment(message.createdAt).locale("vi").fromNow()}
-                </p>
+                <p className="text-[11px] text-slate-400">{moment(message.createdAt).locale("vi").fromNow()}</p>
               </div>
 
-              <p className="text-slate-500 text-xs truncate mt-1">
-                {message.text ? message.text : "Sent a media"}
-              </p>
+              <p className="text-slate-500 text-xs truncate mt-1">{message.text ? message.text : "Sent a media"}</p>
             </div>
           </Link>
         ))}

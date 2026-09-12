@@ -4,14 +4,7 @@ import toast from "react-hot-toast";
 import api from "../../api/axios";
 
 const StoryModal = ({ setShowModal, fetchStories }) => {
-  const bgColors = [
-    "#41b0bc",
-    "#7c3aed",
-    "#db2777",
-    "#e11d48",
-    "#ca8a04",
-    "#0d9488",
-  ];
+  const bgColors = ["#41b0bc", "#7c3aed", "#db2777", "#e11d48", "#ca8a04", "#0d9488"];
 
   const [mode, setMode] = useState("text");
   const [background, setBackground] = useState(bgColors[0]);
@@ -56,12 +49,7 @@ const StoryModal = ({ setShowModal, fetchStories }) => {
     }
   };
   const handleCreateStory = async () => {
-    const media_type =
-      mode === "media"
-        ? media?.type.startsWith("image")
-          ? "image"
-          : "video"
-        : "text";
+    const media_type = mode === "media" ? (media?.type.startsWith("image") ? "image" : "video") : "text";
 
     if (media_type === "text" && !text) {
       throw new Error("Please enter some text");
@@ -92,10 +80,7 @@ const StoryModal = ({ setShowModal, fetchStories }) => {
       <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 relative">
         {/* HEADER */}
         <div className="flex items-center justify-between mb-5">
-          <button
-            onClick={() => setShowModal(false)}
-            className="p-2 rounded-full hover:bg-slate-100 transition"
-          >
+          <button onClick={() => setShowModal(false)} className="p-2 rounded-full hover:bg-slate-100 transition">
             <ArrowLeft className="w-5 h-5 text-slate-700" />
           </button>
 
@@ -124,17 +109,9 @@ const StoryModal = ({ setShowModal, fetchStories }) => {
           {mode === "media" &&
             previewUrl &&
             (media?.type.startsWith("image") ? (
-              <img
-                src={previewUrl}
-                alt=""
-                className="object-contain max-h-full"
-              />
+              <img src={previewUrl} alt="" className="object-contain max-h-full" />
             ) : (
-              <video
-                src={previewUrl}
-                className="object-contain max-h-full"
-                controls
-              />
+              <video src={previewUrl} className="object-contain max-h-full" controls />
             ))}
         </div>
 
@@ -146,11 +123,7 @@ const StoryModal = ({ setShowModal, fetchStories }) => {
                 key={color}
                 onClick={() => setBackground(color)}
                 className={`w-7 h-7 rounded-full transition 
-                         border-2 ${
-                           background === color
-                             ? "border-[#4CD964] scale-110"
-                             : "border-white"
-                         }`}
+                         border-2 ${background === color ? "border-[#4CD964] scale-110" : "border-white"}`}
                 style={{ backgroundColor: color }}
               />
             ))}
@@ -166,33 +139,20 @@ const StoryModal = ({ setShowModal, fetchStories }) => {
               setPreviewUrl(null);
             }}
             className={`flex-1 py-2 rounded-xl text-sm font-medium transition 
-            ${
-              mode === "text"
-                ? "bg-[#4CD964] text-white"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }`}
+            ${mode === "text" ? "bg-[#4CD964] text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
           >
             <TextIcon className="inline w-4 h-4 mr-1" />
-            Text
+            Nội dung
           </button>
 
           <label
             className={`flex-1 py-2 rounded-xl text-sm font-medium 
             flex items-center justify-center gap-2 cursor-pointer transition
-            ${
-              mode === "media"
-                ? "bg-[#4CD964] text-white"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }`}
+            ${mode === "media" ? "bg-[#4CD964] text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
           >
-            <input
-              onChange={handleMediaUpload}
-              type="file"
-              accept="image/*, video/*"
-              className="hidden"
-            />
+            <input onChange={handleMediaUpload} type="file" accept="image/*, video/*" className="hidden" />
             <Upload className="w-4 h-4" />
-            Video
+            Thước phim
           </label>
         </div>
 

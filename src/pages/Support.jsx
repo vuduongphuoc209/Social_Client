@@ -1,14 +1,8 @@
 import React, { useState } from "react";
-import {
-  Send,
-  MessageCircle,
-  User,
-  Mail,
-  FileText,
-  HelpCircle,
-  ArrowLeft,
-} from "lucide-react";
+import { Send, MessageCircle, User, Mail, FileText, HelpCircle, ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
+import api from "../api/axios";
+import toast from "react-hot-toast";
 
 function Support() {
   const [formData, setFormData] = useState({
@@ -33,23 +27,33 @@ function Support() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+      const { data } = await api.post("/api/support/send", formData);
 
-    setIsSubmitting(false);
-    setIsSubmitted(true);
+      if (data.success) {
+        toast.success(data.message);
+        setIsSubmitted(true);
 
-    // Reset form after 5 seconds
-    setTimeout(() => {
-      setIsSubmitted(false);
-      setFormData({
-        name: "",
-        email: "",
-        subject: "",
-        category: "general",
-        message: "",
-      });
-    }, 5000);
+        // Reset form after 5 seconds
+        setTimeout(() => {
+          setIsSubmitted(false);
+          setFormData({
+            name: "",
+            email: "",
+            subject: "",
+            category: "general",
+            message: "",
+          });
+        }, 5000);
+      } else {
+        toast.error(data.message || "Có lỗi xảy ra. Vui lòng thử lại.");
+      }
+    } catch (error) {
+      console.error("Error sending support message:", error);
+      toast.error(error.response?.data?.message || "Có lỗi xảy ra khi gửi tin nhắn. Vui lòng thử lại.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -62,19 +66,15 @@ function Support() {
             className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4 transition-colors duration-200"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Home
+            Quay lại
           </Link>
 
           <div className="text-center">
             <div className="w-16 h-16 bg-[#4CD964] rounded-2xl flex items-center justify-center mx-auto mb-4">
               <HelpCircle className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              Help & Support
-            </h1>
-            <p className="text-gray-600">
-              We're here to help you with any questions or issues
-            </p>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Giúp đỡ & Hỗ trợ</h1>
+            <p className="text-gray-600">Chúng tôi sẵn sàng trợ giúp bạn nếu có bất kỳ câu hỏi hoặc vấn đề nào</p>
           </div>
         </div>
 
@@ -89,7 +89,7 @@ function Support() {
                   <div>
                     <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                       <User className="w-4 h-4" />
-                      Your Name
+                      Tên của bạn
                     </label>
                     <input
                       type="text"
@@ -106,7 +106,7 @@ function Support() {
                   <div>
                     <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                       <Mail className="w-4 h-4" />
-                      Email Address
+                      Địa chỉ Email
                     </label>
                     <input
                       type="email"
@@ -124,7 +124,7 @@ function Support() {
                 <div>
                   <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                     <FileText className="w-4 h-4" />
-                    Subject
+                    Vấn đề gặp phải
                   </label>
                   <input
                     type="text"
@@ -133,7 +133,7 @@ function Support() {
                     onChange={handleInputChange}
                     required
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#4CD964] focus:border-[#4CD964] transition-colors duration-200"
-                    placeholder="Brief description of your issue"
+                    placeholder="Hãy mô tả vấn đề của bạn"
                   />
                 </div>
 
@@ -141,7 +141,7 @@ function Support() {
                 <div>
                   <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
                     <MessageCircle className="w-4 h-4" />
-                    Message
+                    Mô tả chi tiết
                   </label>
                   <textarea
                     name="message"
@@ -150,7 +150,7 @@ function Support() {
                     required
                     rows={6}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#4CD964] focus:border-[#4CD964] transition-colors duration-200 resize-none"
-                    placeholder="Please describe your issue or question in detail..."
+                    placeholder="Hãy mô tả chi tiết vấn đề của bạn..."
                   />
                 </div>
 
@@ -163,12 +163,12 @@ function Support() {
                   {isSubmitting ? (
                     <>
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      Sending Message...
+                      Tin nhắn đang gửi ...
                     </>
                   ) : (
                     <>
                       <Send className="w-5 h-5" />
-                      Send Message
+                      Gửi tin nhắn
                     </>
                   )}
                 </button>
@@ -177,33 +177,20 @@ function Support() {
               /* Success State */
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6">
-                  <svg
-                    className="w-10 h-10 text-green-600"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M5 13l4 4L19 7"
-                    ></path>
+                  <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
                   </svg>
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-3">
-                  Message Sent Successfully!
-                </h3>
+                <h3 className="text-2xl font-bold text-gray-900 mb-3">Message Sent Successfully!</h3>
                 <p className="text-gray-600 mb-6 max-w-md">
-                  Thank you for reaching out. We've received your message and
-                  will get back to you within 24 hours.
+                  Thank you for reaching out. We've received your message and will get back to you within 24 hours.
                 </p>
                 <Link
                   to="/"
                   className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white font-medium rounded-lg hover:bg-cyan-700 transition-colors duration-200"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  Back to Home
+                  Quay lại
                 </Link>
               </div>
             )}
@@ -212,12 +199,9 @@ function Support() {
 
         {/* Contact Information */}
         <div className="mt-8 text-center">
-          <p className="text-gray-600 mb-2">Need immediate help?</p>
+          <p className="text-gray-600 mb-2">Cần giúp đỡ ngay lập tức?</p>
           <p className="text-sm text-gray-500">
-            Email us at:{" "}
-            <span className="font-medium text-cyan-600">
-              support@example.com
-            </span>
+            Email của chúng tôi: <span className="font-medium text-cyan-600">phuocvu.hcmc@gmail.com</span>
           </p>
         </div>
       </div>
