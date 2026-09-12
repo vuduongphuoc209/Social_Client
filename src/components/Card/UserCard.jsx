@@ -32,10 +32,10 @@ const UserCard = ({ user }) => {
 
   // Check connection status
   useEffect(() => {
-    console.log("Checking connection status for user:", user._id);
-    console.log("Connections:", connections);
-    console.log("Pending connections:", pendingConnections);
-    console.log("Sent requests:", sentRequests);
+    // console.log("Checking connection status for user:", user._id);
+    // console.log("Connections:", connections);
+    // console.log("Pending connections:", pendingConnections);
+    // console.log("Sent requests:", sentRequests);
 
     const isFriend = connections.some((conn) => {
       const connId = typeof conn === "object" ? conn._id : conn;
@@ -54,16 +54,16 @@ const UserCard = ({ user }) => {
 
     const isPending = isPendingReceived || isPendingSent;
 
-    console.log(
-      "isFriend:",
-      isFriend,
-      "isPending:",
-      isPending,
-      "isPendingReceived:",
-      isPendingReceived,
-      "isPendingSent:",
-      isPendingSent,
-    );
+    // console.log(
+    //   "isFriend:",
+    //   isFriend,
+    //   "isPending:",
+    //   isPending,
+    //   "isPendingReceived:",
+    //   isPendingReceived,
+    //   "isPendingSent:",
+    //   isPendingSent,
+    // );
 
     if (isFriend) {
       setConnectionStatus("accepted");
@@ -86,14 +86,14 @@ const UserCard = ({ user }) => {
 
       // Handle connection rejected - reset status to none if this user rejected us
       if (data.type === "connection_rejected" && data.from_user_id === user._id) {
-        console.log("Connection rejected by user:", user._id);
+        // console.log("Connection rejected by user:", user._id);
         setConnectionStatus("none");
         dispatch(fetchConnections());
       }
 
       // Handle connection accepted - update status
       if (data.type === "connection_accepted" && data.from_user_id === user._id) {
-        console.log("Connection accepted by user:", user._id);
+        // console.log("Connection accepted by user:", user._id);
         setConnectionStatus("accepted");
         dispatch(fetchConnections());
       }

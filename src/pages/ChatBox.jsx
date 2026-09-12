@@ -105,7 +105,7 @@ const ChatBox = () => {
 
       const { data } = await api.post("/api/message/send", formData);
 
-      console.log("Server response:", data);
+      // console.log("Server response:", data);
 
       // Handle server response
       if (!data.success) {

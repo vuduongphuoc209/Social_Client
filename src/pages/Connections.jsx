@@ -14,7 +14,7 @@ const Connections = () => {
 
   const { connections, pendingConnections, followers, following } = useSelector((state) => state.connections);
 
-  console.log("Connections state:", { connections, pendingConnections, followers, following });
+  // console.log("Connections state:", { connections, pendingConnections, followers, following });
 
   const dataArray = [
     { label: "Người theo dõi", value: followers, icon: Users },
@@ -40,9 +40,9 @@ const Connections = () => {
   // Ham Xu Ly chap nhan ket ban
   const acceptConnection = async (userId) => {
     try {
-      console.log("Accepting connection for user:", userId);
+      // console.log("Accepting connection for user:", userId);
       const response = await api.post("/api/user/accept", { id: userId });
-      console.log("Accept response:", response.data);
+      // console.log("Accept response:", response.data);
       if (response.data.success) {
         toast.success(response.data.message);
         dispatch(fetchConnections());
@@ -58,9 +58,9 @@ const Connections = () => {
   // Ham Xu Ly tu choi ket ban
   const rejectConnection = async (userId) => {
     try {
-      console.log("Rejecting connection for user:", userId);
+      // console.log("Rejecting connection for user:", userId);
       const response = await api.post("/api/user/reject", { id: userId });
-      console.log("Reject response:", response.data);
+      // console.log("Reject response:", response.data);
       if (response.data.success) {
         toast.success(response.data.message);
         dispatch(fetchConnections());
@@ -238,8 +238,8 @@ const Connections = () => {
                     <div className="flex gap-2">
                       <button
                         onClick={() => {
-                          console.log("User ID:", user._id);
-                          console.log("User object:", user);
+                          // console.log("User ID:", user._id);
+                          // console.log("User object:", user);
                           acceptConnection(user._id);
                         }}
                         className="flex-1 py-2 rounded-lg bg-[#4CD964] text-white text-sm hover:brightness-95 transition"
@@ -248,8 +248,8 @@ const Connections = () => {
                       </button>
                       <button
                         onClick={() => {
-                          console.log("User ID:", user._id);
-                          console.log("User object:", user);
+                          // console.log("User ID:", user._id);
+                          // console.log("User object:", user);
                           rejectConnection(user._id);
                         }}
                         className="flex-1 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 text-sm transition"

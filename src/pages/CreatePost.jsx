@@ -20,12 +20,7 @@ const CreatePost = () => {
     }
     setLoading(true);
 
-    const postType =
-      images.length && content
-        ? "text_with_image"
-        : images.length
-          ? "image"
-          : "text";
+    const postType = images.length && content ? "text_with_image" : images.length ? "image" : "text";
 
     try {
       const formData = new FormData();
@@ -53,12 +48,8 @@ const CreatePost = () => {
       <div className="max-w-2xl mx-auto px-4 py-10">
         {/* Title */}
         <div className="mb-8">
-          <h1 className="text-3xl font-semibold text-slate-900">
-            Tạo bài viết mới
-          </h1>
-          <p className="text-slate-500 mt-1 text-sm">
-            Chia sẻ những suy nghĩ, hình ảnh hoặc cập nhật mới nhất của bạn
-          </p>
+          <h1 className="text-3xl font-semibold text-slate-900">Tạo bài viết mới</h1>
+          <p className="text-slate-500 mt-1 text-sm">Chia sẻ những suy nghĩ, hình ảnh hoặc cập nhật mới nhất của bạn</p>
         </div>
 
         {/* Card */}
@@ -91,15 +82,9 @@ const CreatePost = () => {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {images.map((image, i) => (
                 <div key={i} className="relative group">
-                  <img
-                    src={URL.createObjectURL(image)}
-                    className="h-28 w-full object-cover rounded-xl"
-                    alt=""
-                  />
+                  <img src={URL.createObjectURL(image)} className="h-28 w-full object-cover rounded-xl" alt="" />
                   <div
-                    onClick={() =>
-                      setImages(images.filter((_, index) => index !== i))
-                    }
+                    onClick={() => setImages(images.filter((_, index) => index !== i))}
                     className="absolute inset-0 hidden group-hover:flex 
                            items-center justify-center 
                            bg-black/40 rounded-xl cursor-pointer"
